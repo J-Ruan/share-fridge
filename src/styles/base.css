@@ -141,6 +141,8 @@ section[id] {
   background: #fafcf9;
   box-shadow: 0 12px 22px #152b1517;
   padding: 10px 24px 20px;
+  max-height: calc(100dvh - 65px);
+  overflow-y: auto;
   display: grid;
   gap: 2px;
 }

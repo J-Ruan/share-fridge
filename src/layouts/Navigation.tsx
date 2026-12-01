@@ -3,7 +3,11 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 const sections = [
   ['首页', '/'],
+  ['项目背景', '/#intro'],
   ['核心服务', '/#service'],
+  ['市场调研', '/#market'],
+  ['商业模式', '/#business'],
+  ['运营规划', '/#operations'],
 ] as const
 
 export default function Navigation() {
@@ -53,6 +57,13 @@ export default function Navigation() {
     <Link
       className={location.pathname + location.hash === url ? 'nav-current' : ''}
       key={url}
+      aria-current={
+        location.pathname + location.hash === url
+          ? url === '/'
+            ? 'page'
+            : 'location'
+          : undefined
+      }
       to={url}
       onClick={() => setOpen(false)}
     >

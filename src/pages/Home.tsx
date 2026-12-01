@@ -1,6 +1,14 @@
 import { ArrowRight, Box, Clock3, Snowflake, Thermometer } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import BusinessSections from '../features/showcase/BusinessSections'
+import MarketSections from '../features/showcase/MarketSections'
+import {
+  FuturePlans,
+  ProjectOverview,
+  ServiceFlow,
+} from '../features/showcase/ServiceSections'
 import '../styles/home.css'
+import '../features/showcase/showcase.css'
 
 const services = [
   {
@@ -60,7 +68,11 @@ export default function Home() {
           </figure>
         </div>
       </section>
-      <section className="home-container home-services" id="service">
+      <ProjectOverview />
+      <section
+        className="home-container showcase-section home-services"
+        id="service"
+      >
         <h2>核心服务</h2>
         <div className="home-cards">
           {services.map(({ icon: Icon, title, text }) => (
@@ -70,6 +82,25 @@ export default function Home() {
               <p>{text}</p>
             </article>
           ))}
+        </div>
+      </section>
+      <ServiceFlow />
+      <MarketSections />
+      <BusinessSections />
+      <FuturePlans />
+      <section
+        className="home-container showcase-section showcase-demo"
+        aria-labelledby="demo-heading"
+      >
+        <h2 id="demo-heading">亲自体验预约与取货</h2>
+        <p>在学生端创建模拟订单，再到管理后台查看格口和营业额如何更新。</p>
+        <div className="home-actions">
+          <Link className="ui-button ui-primary" to="/experience">
+            体验学生端 <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="ui-button" to="/admin">
+            查看管理后台
+          </Link>
         </div>
       </section>
       <footer className="home-container home-footer">

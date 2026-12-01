@@ -7,20 +7,28 @@ import {
   within,
 } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App'
 import { actions, getSnapshot, STORAGE_KEY } from '../store'
+
+beforeAll(async () => {
+  // Production preview covers lazy loading. Warm the modules before
+  // timing the integration assertions inside the test worker.
+  await Promise.all([import('../pages/Experience'), import('../pages/Admin')])
+})
 
 beforeEach(async () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   await actions.reset()
 })
 
-function openStudentPage() {
-  return render(
-    <MemoryRouter initialEntries={['/experience']}>
-      <App />
-    </MemoryRouter>,
+async function openStudentPage() {
+  return act(async () =>
+    render(
+      <MemoryRouter initialEntries={['/experience']}>
+        <App />
+      </MemoryRouter>,
+    ),
   )
 }
 
@@ -32,7 +40,7 @@ async function openEastDorm() {
 
 test('a student reservation appears in the admin order list after changing routes', async () => {
   await actions.clearOrders()
-  openStudentPage()
+  await openStudentPage()
   await openEastDorm()
   fireEvent.click(screen.getByRole('button', { name: 'A01-01 冷藏 空闲' }))
   const form = within(screen.getByRole('dialog'))
@@ -43,7 +51,9 @@ test('a student reservation appears in the admin order list after changing route
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   const id = getSnapshot().orders[0].id
 
-  fireEvent.click(screen.getByRole('link', { name: '管理后台' }))
+  await act(async () => {
+    fireEvent.click(screen.getByRole('link', { name: '管理后台' }))
+  })
   fireEvent.click(await screen.findByRole('button', { name: '订单管理' }))
   const order = within(await screen.findByRole('row', { name: new RegExp(id) }))
   expect(order.getByText('待存放')).toBeInTheDocument()
@@ -55,7 +65,7 @@ test('an open student grid receives a maintenance change from another tab and pr
   await actions.setSlotMaintenance('A01-01', true)
   const maintenanceSnapshot = localStorage.getItem(STORAGE_KEY)!
   await actions.setSlotMaintenance('A01-01', false)
-  const view = openStudentPage()
+  const view = await openStudentPage()
   await openEastDorm()
   expect(screen.getByRole('button', { name: 'A01-01 冷藏 空闲' })).toBeEnabled()
 
@@ -76,7 +86,7 @@ test('an open student grid receives a maintenance change from another tab and pr
   ).toBeDisabled()
 
   view.unmount()
-  openStudentPage()
+  await openStudentPage()
   await openEastDorm()
   expect(
     screen.getByRole('button', { name: 'A01-01 冷藏 维护中' }),
