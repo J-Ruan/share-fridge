@@ -1,0 +1,371 @@
+import type { ComponentType } from 'react'
+import {
+  ArrowRight,
+  Boxes,
+  CircleDollarSign,
+  ClipboardList,
+  Grid2X2,
+  MapPin,
+  Refrigerator,
+  Snowflake,
+  Thermometer,
+} from 'lucide-react'
+import { analytics, slotCounts } from '../../store'
+import type { DemoState } from '../../store'
+import { Empty, money, Panel, Status, time } from './ui'
+import type { View } from './ui'
+
+function DailyChart({ data }: { data: ReturnType<typeof analytics>['daily'] }) {
+  const max = Math.max(1, ...data.map((day) => day.orders))
+  return (
+    <ul className="ad-daily">
+      {data.map((day) => (
+        <li key={day.label}>
+          <span>{day.label}</span>
+          <meter
+            min={0}
+            max={max}
+            value={day.orders}
+            aria-label={day.label + ' 订单量'}
+          />
+          <strong>{day.orders} 笔</strong>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Metric({
+  label,
+  value,
+  unit,
+  icon: Icon,
+  featured = false,
+}: {
+  label: string
+  value: string | number
+  unit?: string
+  icon: ComponentType<{ size?: number }>
+  featured?: boolean
+}) {
+  return (
+    <div
+      className={'ad-metric' + (featured ? ' featured' : '')}
+      aria-label={label}
+    >
+      <div>
+        <span>{label}</span>
+        <Icon size={19} />
+      </div>
+      <strong>
+        {value}
+        {unit && <small>{unit}</small>}
+      </strong>
+    </div>
+  )
+}
+
+function Utilization({ state }: { state: DemoState }) {
+  const a = analytics(state)
+  const counts = slotCounts(state.slots)
+  const occupiedEnd = a.total ? (counts.occupied / a.total) * 100 : 0
+  const reservedEnd =
+    occupiedEnd + (a.total ? (counts.reserved / a.total) * 100 : 0)
+  const maintEnd =
+    reservedEnd + (a.total ? (counts.maintenance / a.total) * 100 : 0)
+  const ring =
+    'conic-gradient(#55846c 0 ' +
+    occupiedEnd +
+    '%, #85aabe ' +
+    occupiedEnd +
+    '% ' +
+    reservedEnd +
+    '%, #c3916a ' +
+    reservedEnd +
+    '% ' +
+    maintEnd +
+    '%, #e7eee7 ' +
+    maintEnd +
+    '% 100%)'
+  return (
+    <Panel title="储物格使用率">
+      <div className="ad-ring-layout">
+        <div className="ad-ring" style={{ background: ring }}>
+          <div>
+            <strong>{a.utilization}%</strong>
+            <small>平均使用率</small>
+          </div>
+        </div>
+        <div className="ad-legend">
+          {[
+            ['使用中', counts.occupied, '#55846c'],
+            ['空闲', counts.free, '#e7eee7'],
+            ['预约中', counts.reserved, '#85aabe'],
+            ['维护中', counts.maintenance, '#c3916a'],
+          ].map(([label, value, color]) => (
+            <div key={label}>
+              <i style={{ background: String(color) }} />
+              {label}
+              <strong>{value} 格</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+export function Overview({
+  state,
+  navigate,
+  openOrder,
+}: {
+  state: DemoState
+  navigate: (v: View) => void
+  openOrder: (id: string) => void
+}) {
+  const a = analytics(state)
+  const orders = [...state.orders]
+    .sort((l, r) => r.createdAt - l.createdAt)
+    .slice(0, 5)
+  return (
+    <>
+      <div className="ad-metrics">
+        <Metric
+          label="累计模拟营业额"
+          value={'¥' + money(a.revenue)}
+          icon={CircleDollarSign}
+          featured
+        />
+        <Metric
+          label="当前订单数"
+          value={a.activeOrders}
+          unit="笔"
+          icon={ClipboardList}
+        />
+        <Metric
+          label="使用中储物格"
+          value={a.occupied}
+          unit="格"
+          icon={Boxes}
+        />
+        <Metric label="空闲储物格" value={a.free} unit="格" icon={Grid2X2} />
+      </div>
+      <div className="ad-split">
+        <Panel
+          title="每日订单趋势"
+          aside={<span className="ad-meta">最近 {a.daily.length} 天</span>}
+        >
+          <DailyChart data={a.daily} />
+        </Panel>
+        <Utilization state={state} />
+      </div>
+      <Panel
+        title="服务点位"
+        aside={
+          <button className="ad-link" onClick={() => navigate('devices')}>
+            设备管理 <ArrowRight size={14} />
+          </button>
+        }
+      >
+        <div className="ad-sites">
+          {state.fridges.map((f) => {
+            const counts = slotCounts(
+              state.slots.filter((s) => s.fridgeId === f.id),
+            )
+            return (
+              <div className="ad-site" key={f.id}>
+                <div className="ad-site-top">
+                  <span className="ad-station-icon">
+                    <Refrigerator size={22} strokeWidth={1.7} />
+                  </span>
+                  <strong>
+                    {f.location}
+                    <small>{f.id}</small>
+                  </strong>
+                  <span
+                    className={
+                      'ad-live ' + (f.maintenance || f.anomaly ? 'warn' : '')
+                    }
+                  >
+                    {f.maintenance ? '维护中' : f.anomaly ? '温度异常' : '正常'}
+                  </span>
+                </div>
+                <div className="ad-site-meter">
+                  <i
+                    style={{
+                      width: (counts.occupied / counts.total) * 100 + '%',
+                    }}
+                  />
+                </div>
+                <div className="ad-site-foot">
+                  <span>使用中 {counts.occupied} 格</span>
+                  <span>共 {counts.total} 格</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+        <div className="ad-panel-summary">
+          <MapPin size={14} />
+          星河大学<span>·</span>冰箱总数 {a.devices} 台<span>·</span>储物格总数{' '}
+          {a.total} 格
+        </div>
+      </Panel>
+      <Panel
+        title="最近订单"
+        aside={
+          <button className="ad-link" onClick={() => navigate('orders')}>
+            全部订单 <ArrowRight size={14} />
+          </button>
+        }
+      >
+        {orders.length ? (
+          <div className="ad-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>订单编号</th>
+                  <th>储物格</th>
+                  <th>预约时间</th>
+                  <th>金额</th>
+                  <th>订单状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((o) => (
+                  <tr key={o.id}>
+                    <td className="ad-code">{o.id}</td>
+                    <td>{o.slotId}</td>
+                    <td>{time(o.createdAt)}</td>
+                    <td>¥{money(o.amount)}</td>
+                    <td>
+                      <Status status={o.status} />
+                    </td>
+                    <td>
+                      <button
+                        className="ad-link"
+                        onClick={() => openOrder(o.id)}
+                      >
+                        详情
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty
+            title="暂无订单"
+            detail="学生端完成预约后，订单将显示在这里。"
+          />
+        )}
+      </Panel>
+    </>
+  )
+}
+
+export function Business({ state }: { state: DemoState }) {
+  const a = analytics(state)
+  const demandTotal = a.demand.reduce((sum, row) => sum + row.value, 0)
+  return (
+    <>
+      <div className="ad-metrics ad-three">
+        <Metric
+          label="本月模拟收入"
+          value={'¥' + money(a.monthRevenue)}
+          icon={CircleDollarSign}
+          featured
+        />
+        <Metric
+          label="累计模拟营业额"
+          value={'¥' + money(a.revenue)}
+          icon={CircleDollarSign}
+        />
+        <Metric
+          label="当前订单数"
+          value={a.activeOrders}
+          unit="笔"
+          icon={ClipboardList}
+        />
+      </div>
+      <div className="ad-split">
+        <Panel title="每日订单趋势">
+          <DailyChart data={a.daily} />
+        </Panel>
+        <Panel title="冷藏与冷冻需求">
+          <div className="ad-bars">
+            {a.demand.map((d, index) => (
+              <div key={d.label}>
+                <div>
+                  <span>
+                    {index === 0 ? (
+                      <Thermometer size={16} />
+                    ) : (
+                      <Snowflake size={16} />
+                    )}
+                    {d.label}
+                  </span>
+                  <strong>{d.value} 笔</strong>
+                </div>
+                <meter
+                  min={0}
+                  max={Math.max(1, demandTotal)}
+                  value={d.value}
+                  aria-label={d.label + '订单量'}
+                />
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+      <div className="ad-split">
+        <Panel title="月度模拟收入">
+          <div className="ad-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>月份</th>
+                  <th>完成订单收入</th>
+                </tr>
+              </thead>
+              <tbody>
+                {a.months.map((month) => (
+                  <tr key={month.label}>
+                    <td>{month.label}</td>
+                    <td>¥{money(month.revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+        <Panel title="各点位使用情况">
+          <div className="ad-bars">
+            {a.sites.map((s) => (
+              <div key={s.label}>
+                <div>
+                  <span>
+                    <MapPin size={15} />
+                    {s.label}
+                  </span>
+                  <strong>
+                    使用中 {s.occupied} 格 · 空闲 {s.free} 格
+                  </strong>
+                </div>
+                <meter
+                  min={0}
+                  max={100}
+                  value={s.utilization}
+                  aria-label={s.label + '使用率'}
+                />
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+    </>
+  )
+}

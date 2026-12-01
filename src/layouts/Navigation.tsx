@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+const sections = [
+  ['首页', '/'],
+  ['核心服务', '/#service'],
+] as const
+
+export default function Navigation() {
+  const location = useLocation()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    setOpen(false)
+    const id = location.hash.slice(1)
+    if (!id) {
+      window.scrollTo(0, 0)
+      return
+    }
+    const target = document.getElementById(id)
+    if (target) target.scrollIntoView()
+    else {
+      const observer = new MutationObserver(() => {
+        const section = document.getElementById(id)
+        if (section) {
+          section.scrollIntoView()
+          observer.disconnect()
+        }
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+      return () => observer.disconnect()
+    }
+  }, [location])
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 12)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  useEffect(() => {
+    if (!open) return
+    function close(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [open])
+  const links = sections.map(([label, url]) => (
+    <Link
+      className={location.pathname + location.hash === url ? 'nav-current' : ''}
+      key={url}
+      to={url}
+      onClick={() => setOpen(false)}
+    >
+      {label}
+    </Link>
+  ))
+  return (
+    <header className={'site-header' + (scrolled ? ' elevated' : '')}>
+      <div className="site-header-inner">
+        <Link className="wordmark" aria-label="鲜存站首页" to="/">
+          <img
+            src={import.meta.env.BASE_URL + 'mark.svg'}
+            width="37"
+            height="37"
+            alt=""
+          />
+          <span>
+            鲜存站<small>XIANCUNZHAN</small>
+          </span>
+        </Link>
+        <nav aria-label="项目导航" className="desktop-nav">
+          {links}
+        </nav>
+        <div className="nav-actions">
+          <Link className="nav-student" to="/experience">
+            学生端体验 <ArrowUpRight size={15} />
+          </Link>
+          <Link className="nav-admin" to="/admin">
+            管理后台
+          </Link>
+          <button
+            type="button"
+            ref={menuButton}
+            className="menu-btn"
+            aria-label={open ? '关闭菜单' : '打开菜单'}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav
+          id="mobile-navigation"
+          aria-label="移动导航"
+          className="mobile-nav"
+        >
+          {links}
+          <Link to="/experience">学生端体验</Link>
+          <Link to="/admin">管理后台</Link>
+        </nav>
+      )}
+    </header>
+  )
+}

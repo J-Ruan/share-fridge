@@ -1,0 +1,81 @@
+import { ArrowRight, Box, Clock3, Snowflake, Thermometer } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import '../styles/home.css'
+
+const services = [
+  {
+    icon: Thermometer,
+    title: '共享冷藏',
+    text: '适合临时存放水果、饮品等需要冷藏的食品。',
+  },
+  {
+    icon: Snowflake,
+    title: '共享冷冻',
+    text: '为需要冷冻保存的食品预留独立温区。',
+  },
+  {
+    icon: Box,
+    title: '独立储物格',
+    text: '在星河大学的三个模拟点位查看空闲格口。',
+  },
+  {
+    icon: Clock3,
+    title: '按小时预约',
+    text: '线上选择格口和时长，模拟预约、存放与取出。',
+  },
+]
+
+export default function Home() {
+  return (
+    <main>
+      <section className="home-hero">
+        <div className="home-container home-hero-layout">
+          <div>
+            <span className="home-badge">星河大学 · 虚拟校园演示</span>
+            <h1>
+              让每一份新鲜，
+              <br />
+              都有妥善的归处。
+            </h1>
+            <p className="home-intro">
+              鲜存站是面向校园的共享冰箱服务方案，为宿舍空间有限的学生提供按需预约的冷藏与冷冻储物格。
+            </p>
+            <div className="home-actions">
+              <Link className="ui-button ui-primary" to="/experience">
+                体验学生端 <ArrowRight size={17} />
+              </Link>
+              <Link className="ui-button" to="/admin">
+                查看管理后台
+              </Link>
+            </div>
+          </div>
+          <figure>
+            <img
+              width="1400"
+              height="1050"
+              src={import.meta.env.BASE_URL + 'fridge.webp'}
+              alt="鲜存站白色共享冰箱概念图，配有二十个带编号的储物格"
+            />
+            <figcaption>共享冰箱概念图</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section className="home-container home-services" id="service">
+        <h2>核心服务</h2>
+        <div className="home-cards">
+          {services.map(({ icon: Icon, title, text }) => (
+            <article key={title} className="ui-panel">
+              <Icon size={22} />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <footer className="home-container home-footer">
+        <strong>鲜存站 · XianCunZhan</strong>
+        <span>课程项目原型 · 设备与订单均为模拟数据</span>
+      </footer>
+    </main>
+  )
+}
