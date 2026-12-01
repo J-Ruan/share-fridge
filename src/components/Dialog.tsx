@@ -38,7 +38,7 @@ export default function Dialog({
   return createPortal(
     <dialog
       ref={dialog}
-      className="ui-dialog"
+      className="ui-dialog ui-glass"
       aria-modal="true"
       aria-labelledby={titleId}
       onCancel={(event) => {

@@ -4,6 +4,7 @@ import BusinessSections from '../features/showcase/BusinessSections'
 import MarketSections from '../features/showcase/MarketSections'
 import {
   FuturePlans,
+  ProductFacts,
   ProjectOverview,
   ServiceFlow,
 } from '../features/showcase/ServiceSections'
@@ -35,49 +36,55 @@ const services = [
 
 export default function Home() {
   return (
-    <main>
-      <section className="home-hero">
+    <main className="home-page">
+      <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-container home-hero-layout">
-          <div>
+          <div className="home-hero-copy">
             <span className="home-badge">星河大学 · 虚拟校园演示</span>
-            <h1>
-              让每一份新鲜，
-              <br />
-              都有妥善的归处。
+            <h1 id="home-heading">
+              <span>让每一份新鲜，</span>{' '}
+              <span>都有妥善的归处。</span>
             </h1>
             <p className="home-intro">
               鲜存站是面向校园的共享冰箱服务方案，为宿舍空间有限的学生提供按需预约的冷藏与冷冻储物格。
             </p>
             <div className="home-actions">
               <Link className="ui-button ui-primary" to="/experience">
-                体验学生端 <ArrowRight size={17} />
+                体验学生端 <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Link className="ui-button" to="/admin">
                 查看管理后台
               </Link>
             </div>
           </div>
-          <figure>
-            <img
-              width="1400"
-              height="1050"
-              src={import.meta.env.BASE_URL + 'fridge.webp'}
-              alt="鲜存站白色共享冰箱概念图，配有二十个带编号的储物格"
-            />
-            <figcaption>共享冰箱概念图</figcaption>
-          </figure>
+          <div className="home-hero-stage">
+            <figure className="home-product-photo">
+              <img
+                width="1400"
+                height="1050"
+                src={import.meta.env.BASE_URL + 'fridge.webp'}
+                alt="鲜存站白色共享冰箱概念图，配有二十个带编号的储物格"
+                fetchPriority="high"
+              />
+              <figcaption>共享冰箱概念图</figcaption>
+            </figure>
+            <ProductFacts />
+          </div>
         </div>
       </section>
       <ProjectOverview />
       <section
         className="home-container showcase-section home-services"
         id="service"
+        aria-labelledby="service-heading"
       >
-        <h2>核心服务</h2>
+        <header className="showcase-heading">
+          <h2 id="service-heading">核心服务</h2>
+        </header>
         <div className="home-cards">
           {services.map(({ icon: Icon, title, text }) => (
-            <article key={title} className="ui-panel">
-              <Icon size={22} />
+            <article key={title}>
+              <Icon size={23} aria-hidden="true" />
               <h3>{title}</h3>
               <p>{text}</p>
             </article>
@@ -92,15 +99,19 @@ export default function Home() {
         className="home-container showcase-section showcase-demo"
         aria-labelledby="demo-heading"
       >
-        <h2 id="demo-heading">亲自体验预约与取货</h2>
-        <p>在学生端创建模拟订单，再到管理后台查看格口和营业额如何更新。</p>
-        <div className="home-actions">
-          <Link className="ui-button ui-primary" to="/experience">
-            体验学生端 <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-          <Link className="ui-button" to="/admin">
-            查看管理后台
-          </Link>
+        <div className="showcase-demo-panel">
+          <div className="showcase-heading">
+            <h2 id="demo-heading">亲自体验预约与取货</h2>
+            <p>在学生端创建模拟订单，再到管理后台查看格口和营业额如何更新。</p>
+          </div>
+          <div className="home-actions">
+            <Link className="ui-button ui-primary" to="/experience">
+              体验学生端 <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <Link className="ui-button" to="/admin">
+              查看管理后台
+            </Link>
+          </div>
         </div>
       </section>
       <footer className="home-container home-footer">

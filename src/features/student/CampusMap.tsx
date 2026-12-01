@@ -1,3 +1,5 @@
+import { Map } from 'lucide-react'
+
 const buildings = [
   [42, 96, 50, 25, 21],
   [95, 118, 50, 25, 21],
@@ -23,21 +25,21 @@ function Building({ shape }: { shape: number[] }) {
   return (
     <g
       transform={`translate(${x} ${y})`}
-      stroke="#a2b9a2"
+      stroke="#9ab4a5"
       strokeWidth=".9"
       strokeLinejoin="round"
     >
       <polygon
         points={`0,0 ${w},${-rise} ${w + d},${drop - rise} ${d},${drop}`}
-        fill="#edf1dd"
+        fill="#f3f8e9"
       />
       <polygon
         points={`${d},${drop} ${w + d},${drop - rise} ${w + d},${drop - rise + h} ${d},${drop + h}`}
-        fill="#bed4bb"
+        fill="#b5cec0"
       />
       <polygon
         points={`0,0 ${d},${drop} ${d},${drop + h} 0,${h}`}
-        fill="#cedec6"
+        fill="#c6daca"
       />
       {[0.2, 0.42, 0.64, 0.86].map((r) => (
         <path
@@ -56,7 +58,13 @@ export default function CampusMap({
   onSelect: (id: string) => void
 }) {
   return (
-    <div className="xc-campus-map">
+    <figure className="xc-campus-map">
+      <figcaption>
+        <span>
+          <Map size={15} aria-hidden="true" /> 校园点位图
+        </span>
+        <span>示意图</span>
+      </figcaption>
       <svg
         viewBox="0 0 480 240"
         role="group"
@@ -78,6 +86,7 @@ export default function CampusMap({
             />
           </pattern>
         </defs>
+        <rect width="480" height="240" fill="#eaf3ed" />
         <rect width="480" height="240" fill="url(#xc-campus-grid)" />
         <path
           d="M-8 223Q85 141 158 148T286 120Q341 81 480 87"
@@ -144,23 +153,25 @@ export default function CampusMap({
             className="xc-map-pin"
             transform={`translate(${x},${y})`}
           >
-            <circle r="9" fill="#548564" opacity=".18" />
-            <circle r="4" fill="#416c51" stroke="#fff" strokeWidth="2" />
-            <path d="M0 -5v-13" stroke="#486f52" strokeWidth="1.5" />
+            <rect x="-43" y="-65" width="86" height="84" fill="transparent" />
+            <circle r="10" fill="#42795a" opacity=".22" />
+            <circle r="5" fill="#2e654b" stroke="#fff" strokeWidth="2" />
+            <path d="M0 -5v-13" stroke="#37684e" strokeWidth="1.5" />
             <rect
-              x="-25"
-              y="-43"
-              width="50"
-              height="25"
-              rx="7"
-              fill="#335b45"
+              className="xc-map-chip"
+              x="-28"
+              y="-46"
+              width="56"
+              height="29"
+              rx="8"
+              fill="#24583f"
             />
             <text
-              y="-26"
+              y="-27"
               textAnchor="middle"
               fill="white"
-              fontSize="12.5"
-              fontWeight="650"
+              fontSize="14"
+              fontWeight="700"
               letterSpacing="1.5"
             >
               {id}
@@ -168,6 +179,6 @@ export default function CampusMap({
           </g>
         ))}
       </svg>
-    </div>
+    </figure>
   )
 }

@@ -105,6 +105,32 @@ const roadmap = [
   },
 ]
 
+export function ProductFacts() {
+  return (
+    <dl className="home-product-facts ui-glass" aria-label="共享冰箱设计规格">
+      <div>
+        <dt>模拟服务点位</dt>
+        <dd>
+          {campusSites.length} <small>处</small>
+        </dd>
+      </div>
+      <div>
+        <dt>每台独立格口</dt>
+        <dd>
+          {zones.length * slotsPerZone} <small>格</small>
+        </dd>
+      </div>
+      <div>
+        <dt>双温区目标</dt>
+        <dd>
+          {temperatureTargets.chilled}<small>°C</small> /{' '}
+          {temperatureTargets.frozen}<small>°C</small>
+        </dd>
+      </div>
+    </dl>
+  )
+}
+
 export function ProjectOverview() {
   return (
     <div className="home-container">
@@ -129,7 +155,10 @@ export function ProjectOverview() {
           ))}
         </div>
       </section>
-      <section className="showcase-section" aria-labelledby="solution-heading">
+      <section
+        className="showcase-section showcase-solution"
+        aria-labelledby="solution-heading"
+      >
         <header className="showcase-heading">
           <h2 id="solution-heading">解决方案</h2>
           <p>
@@ -147,14 +176,17 @@ export function ProjectOverview() {
         </ul>
         <p className="showcase-note">星河大学与上列点位为模拟设定。</p>
       </section>
-      <section className="showcase-section" aria-labelledby="product-heading">
+      <section
+        className="showcase-section showcase-product-section"
+        aria-labelledby="product-heading"
+      >
         <header className="showcase-heading">
           <h2 id="product-heading">产品设计</h2>
           <p>
             概念方案采用独立编号格口、智能锁与分区温控。管理后台演示设备状态和模拟温度。
           </p>
         </header>
-        <figure className="ui-panel showcase-product">
+        <figure className="showcase-product">
           <figcaption>
             <strong>双温区结构示意</strong>
             <span>
@@ -163,13 +195,13 @@ export function ProjectOverview() {
           </figcaption>
           {zones.map(({ label, temperature, icon: Icon }, zone) => (
             <div key={label} className="showcase-zone">
-              <div>
+              <div className="showcase-zone-label">
                 <Icon size={18} aria-hidden="true" />
                 <strong>{label}</strong>
-                <span>
-                  {temperature} ℃ · {slotsPerZone} 格
-                </span>
               </div>
+              <p className="showcase-zone-temperature">
+                {temperature} <small>℃ · {slotsPerZone} 格</small>
+              </p>
               <div className="showcase-compartments" aria-hidden="true">
                 {Array.from({ length: slotsPerZone }, (_, slot) => (
                   <span key={slot}>
@@ -218,7 +250,7 @@ export function ServiceFlow() {
 
 export function FuturePlans() {
   return (
-    <div className="showcase-band">
+    <div className="showcase-band showcase-planning">
       <div className="home-container">
         <section
           id="operations"

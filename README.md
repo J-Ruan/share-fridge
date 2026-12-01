@@ -37,3 +37,4 @@ npm run preview
 - [开发交接](docs/handoff.md)
 - [产品设计](docs/product-design.md)
 - [财务测算假设](docs/financial-assumptions.md)
+- [视觉规范](docs/ui-guidelines.md)

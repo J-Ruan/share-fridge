@@ -121,7 +121,7 @@ export default function Admin() {
   return (
     <div className="ad-app">
       <div className="ad-shell">
-        <aside className="ad-sidebar">
+        <aside className="ad-sidebar ui-glass">
           <div className="ad-workspace">
             <span className="ad-workspace-icon">
               <PanelLeft size={20} />
@@ -157,26 +157,29 @@ export default function Admin() {
           </div>
         </aside>
         <main className="ad-main">
-          <div className="ad-crumb">
-            <BookOpenCheck size={15} />
-            运营工作台<span>/</span>
-            {current.label}
-          </div>
-          <div className="ad-page-title">
-            <div>
-              <h1>{current.label}</h1>
-              <p>{current.detail}</p>
+          <div className="ad-toolbar ui-glass">
+            <div className="ad-crumb">
+              <BookOpenCheck size={15} />
+              <span>运营工作台</span>
+              <span aria-hidden="true">/</span>
+              <strong>{current.label}</strong>
             </div>
             <span className="ad-simulation">
               <FlaskConical size={14} />
               模拟数据
             </span>
           </div>
+          <div className="ad-page-title">
+            <div>
+              <h1>{current.label}</h1>
+              <p>{current.detail}</p>
+            </div>
+          </div>
           <div className="ad-mobile-campus">
             <MapPin size={13} />
             星河大学 · 虚拟校园
           </div>
-          <div key={view} className="ad-content">
+          <div key={view} className="ad-content ui-enter">
             {view === 'overview' && (
               <Overview
                 state={state}
@@ -271,7 +274,7 @@ export default function Admin() {
         </Modal>
       )}
       {toast && (
-        <div className="ad-toast" role="status">
+        <div className="ad-toast ui-glass ui-enter" role="status">
           <CheckCircle2 size={17} />
           {toast}
           <button

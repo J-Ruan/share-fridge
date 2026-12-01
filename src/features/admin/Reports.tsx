@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { analytics, slotCounts } from '../../store'
 import type { DemoState } from '../../store'
-import { Empty, money, Panel, Status, time } from './ui'
+import { Empty, money, Panel, Status, TableScroll, time } from './ui'
 import type { View } from './ui'
 
 function DailyChart({ data }: { data: ReturnType<typeof analytics>['daily'] }) {
@@ -21,14 +21,23 @@ function DailyChart({ data }: { data: ReturnType<typeof analytics>['daily'] }) {
     <ul className="ad-daily">
       {data.map((day) => (
         <li key={day.label}>
+          <div className="ad-daily-column">
+            <meter
+              className="ad-chart-meter"
+              min={0}
+              max={max}
+              value={day.orders}
+              aria-label={day.label + ' 订单量'}
+            />
+            <div
+              className="ad-daily-fill"
+              style={{ height: (day.orders / max) * 100 + '%' }}
+            >
+              <strong>{day.orders} 笔</strong>
+              <i aria-hidden="true" />
+            </div>
+          </div>
           <span>{day.label}</span>
-          <meter
-            min={0}
-            max={max}
-            value={day.orders}
-            aria-label={day.label + ' 订单量'}
-          />
-          <strong>{day.orders} 笔</strong>
         </li>
       ))}
     </ul>
@@ -55,10 +64,14 @@ function Metric({
     >
       <div>
         <span>{label}</span>
-        <Icon size={19} />
+        <span className="ad-metric-icon">
+          <Icon size={18} />
+        </span>
       </div>
       <strong>
-        {value}
+        <span className="ad-value" key={value}>
+          {value}
+        </span>
         {unit && <small>{unit}</small>}
       </strong>
     </div>
@@ -74,17 +87,17 @@ function Utilization({ state }: { state: DemoState }) {
   const maintEnd =
     reservedEnd + (a.total ? (counts.maintenance / a.total) * 100 : 0)
   const ring =
-    'conic-gradient(#55846c 0 ' +
+    'conic-gradient(#36765a 0 ' +
     occupiedEnd +
-    '%, #85aabe ' +
+    '%, #80a9bf ' +
     occupiedEnd +
     '% ' +
     reservedEnd +
-    '%, #c3916a ' +
+    '%, #ba835d ' +
     reservedEnd +
     '% ' +
     maintEnd +
-    '%, #e7eee7 ' +
+    '%, #dfe9e3 ' +
     maintEnd +
     '% 100%)'
   return (
@@ -92,16 +105,18 @@ function Utilization({ state }: { state: DemoState }) {
       <div className="ad-ring-layout">
         <div className="ad-ring" style={{ background: ring }}>
           <div>
-            <strong>{a.utilization}%</strong>
+            <strong className="ad-value" key={a.utilization}>
+              {a.utilization}%
+            </strong>
             <small>平均使用率</small>
           </div>
         </div>
         <div className="ad-legend">
           {[
-            ['使用中', counts.occupied, '#55846c'],
-            ['空闲', counts.free, '#e7eee7'],
-            ['预约中', counts.reserved, '#85aabe'],
-            ['维护中', counts.maintenance, '#c3916a'],
+            ['使用中', counts.occupied, '#36765a'],
+            ['空闲', counts.free, '#dfe9e3'],
+            ['预约中', counts.reserved, '#80a9bf'],
+            ['维护中', counts.maintenance, '#ba835d'],
           ].map(([label, value, color]) => (
             <div key={label}>
               <i style={{ background: String(color) }} />
@@ -173,6 +188,7 @@ export function Overview({
             const counts = slotCounts(
               state.slots.filter((s) => s.fridgeId === f.id),
             )
+            const used = counts.total ? (counts.occupied / counts.total) * 100 : 0
             return (
               <div className="ad-site" key={f.id}>
                 <div className="ad-site-top">
@@ -192,11 +208,7 @@ export function Overview({
                   </span>
                 </div>
                 <div className="ad-site-meter">
-                  <i
-                    style={{
-                      width: (counts.occupied / counts.total) * 100 + '%',
-                    }}
-                  />
+                  <i style={{ width: used + '%' }} />
                 </div>
                 <div className="ad-site-foot">
                   <span>使用中 {counts.occupied} 格</span>
@@ -221,7 +233,7 @@ export function Overview({
         }
       >
         {orders.length ? (
-          <div className="ad-table-scroll">
+          <TableScroll label="最近订单">
             <table>
               <thead>
                 <tr>
@@ -255,7 +267,7 @@ export function Overview({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         ) : (
           <Empty
             title="暂无订单"
@@ -323,7 +335,7 @@ export function Business({ state }: { state: DemoState }) {
       </div>
       <div className="ad-split">
         <Panel title="月度模拟收入">
-          <div className="ad-table-scroll">
+          <TableScroll label="月度模拟收入">
             <table>
               <thead>
                 <tr>
@@ -340,7 +352,7 @@ export function Business({ state }: { state: DemoState }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </Panel>
         <Panel title="各点位使用情况">
           <div className="ad-bars">

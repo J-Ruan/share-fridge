@@ -20,7 +20,7 @@ import {
   typeLabels,
 } from '../../store'
 import type { DemoState, Order } from '../../store'
-import { Empty, Modal, money, Panel, Status, time } from './ui'
+import { Empty, Modal, money, Panel, Status, TableScroll, time } from './ui'
 import type { Confirm } from './ui'
 
 function Filter({
@@ -117,6 +117,7 @@ export function Devices({
           <Panel
             title={f.location}
             key={f.id}
+            className="ad-device"
             aside={
               <span
                 className={
@@ -141,12 +142,16 @@ export function Devices({
             </div>
             <div className="ad-temp-pair">
               <div>
-                <Thermometer size={15} />
-                冷藏<strong>{current.chilled}℃</strong>
+                <span>
+                  <Thermometer size={15} /> 冷藏
+                </span>
+                <strong>{current.chilled}℃</strong>
               </div>
               <div>
-                <Snowflake size={15} />
-                冷冻<strong>{current.frozen}℃</strong>
+                <span>
+                  <Snowflake size={15} /> 冷冻
+                </span>
+                <strong>{current.frozen}℃</strong>
               </div>
             </div>
             <div className="ad-locker-mini" aria-label={f.id + ' 储物格状态图'}>
@@ -268,7 +273,7 @@ export function Slots({
         />
       </div>
       {selected.length ? (
-        <div className="ad-table-scroll">
+        <TableScroll label="储物格清单">
           <table>
             <thead>
               <tr>
@@ -339,7 +344,7 @@ export function Slots({
               })}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       ) : (
         <Empty
           title="没有符合条件的储物格"
@@ -400,7 +405,7 @@ export function Orders({
         />
       </div>
       {selected.length ? (
-        <div className="ad-table-scroll">
+        <TableScroll label="订单清单">
           <table>
             <thead>
               <tr>
@@ -434,7 +439,7 @@ export function Orders({
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       ) : (
         <Empty
           title="暂无订单"
@@ -523,6 +528,7 @@ export function Temperature({
             <Panel
               key={f.id}
               title={f.location + ' · ' + f.id}
+              className="ad-temperature"
               aside={
                 <span className={'ad-live ' + (f.anomaly ? 'warn' : '')}>
                   {f.anomaly ? '模拟异常' : '温度正常'}
@@ -531,12 +537,20 @@ export function Temperature({
             >
               <div className="ad-temp-pair">
                 <div>
-                  <Thermometer size={15} />
-                  冷藏<strong>{latest.chilled}℃</strong>
+                  <span>
+                    <Thermometer size={15} /> 冷藏
+                  </span>
+                  <strong className="ad-value" key={latest.chilled}>
+                    {latest.chilled}℃
+                  </strong>
                 </div>
                 <div>
-                  <Snowflake size={15} />
-                  冷冻<strong>{latest.frozen}℃</strong>
+                  <span>
+                    <Snowflake size={15} /> 冷冻
+                  </span>
+                  <strong className="ad-value" key={latest.frozen}>
+                    {latest.frozen}℃
+                  </strong>
                 </div>
               </div>
               {f.anomaly && (

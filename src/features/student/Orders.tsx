@@ -83,10 +83,11 @@ export function Orders({
       id="xc-my-orders"
       className="xc-section"
       aria-labelledby="xc-order-heading"
+      tabIndex={-1}
     >
       <div className="xc-section-title">
         <h2 id="xc-order-heading">我的订单</h2>
-        <div className="xc-toggle">
+        <div className="xc-toggle" role="group" aria-label="订单筛选">
           <button aria-pressed={!history} onClick={() => setHistory(false)}>
             当前订单 <b>{active.length}</b>
           </button>
@@ -97,7 +98,9 @@ export function Orders({
       </div>
       {shown.length === 0 ? (
         <div className="xc-empty">
-          <ClipboardList size={26} />
+          <span className="xc-order-symbol" aria-hidden="true">
+            <ClipboardList size={23} />
+          </span>
           <div>
             <strong>{history ? '暂无历史订单' : '暂无进行中的订单'}</strong>
             <p>
@@ -116,7 +119,7 @@ export function Orders({
               aria-label={'储物格 ' + order.slotId + ' 订单'}
             >
               <div className="xc-order-main">
-                <span className="xc-order-symbol">
+                <span className={'xc-order-symbol ' + order.type}>
                   {order.type === 'chilled' ? (
                     <Thermometer size={24} />
                   ) : (

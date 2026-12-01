@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
+  BookOpen,
   CheckCircle2,
+  ClipboardList,
   MapPin,
   Snowflake,
   Thermometer,
@@ -22,6 +24,12 @@ import BookingDialog, {
 } from '../features/student/BookingDialog'
 import '../features/student/student.css'
 
+function goToSection(id: string) {
+  const section = document.getElementById(id)
+  section?.focus({ preventScroll: true })
+  section?.scrollIntoView?.({ behavior: 'instant', block: 'start' })
+}
+
 export default function Experience() {
   const state = useFridgeStore()
   const [site, setSite] = useState<string | null>(null)
@@ -30,8 +38,7 @@ export default function Experience() {
   const [toast, setToast] = useState('')
   const [history, setHistory] = useState(false)
   const [now, setNow] = useState(Date.now)
-  const top = useRef<HTMLDivElement>(null)
-  const focusAfterNavigation = useRef(false)
+  const nextSection = useRef<string | null>(null)
   const counts = slotCounts(state.slots)
   const fridge = state.fridges.find((f) => f.id === site)
   const orders = state.orders.filter((o) => o.studentId === STUDENT_ID)
@@ -45,13 +52,12 @@ export default function Experience() {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
-    if (!focusAfterNavigation.current) return
-    top.current?.focus({ preventScroll: true })
-    top.current?.scrollIntoView?.({ behavior: 'instant', block: 'start' })
-    focusAfterNavigation.current = false
-  }, [site])
+    if (dialog || !nextSection.current) return
+    goToSection(nextSection.current)
+    nextSection.current = null
+  }, [dialog, site])
   function openSite(id: string | null, type: TypeFilter = 'all') {
-    focusAfterNavigation.current = true
+    nextSection.current = 'xc-student-top'
     setFilter(type)
     setSite(id)
   }
@@ -66,43 +72,53 @@ export default function Experience() {
   }
   return (
     <main className="xc-student xc-student-page">
-      <div className="xc-shell" ref={top} tabIndex={-1}>
+      <div id="xc-student-top" className="xc-shell" tabIndex={-1}>
         {!fridge ? (
           <>
-            <div className="xc-page-top">
-              <span>
-                <MapPin size={16} /> 星河大学
-              </span>
-              <span className="xc-simulation">
-                <i /> 学生端体验 · 模拟数据
-              </span>
-            </div>
-            <section className="xc-student-hero">
+            <section className="xc-student-hero ui-enter">
               <div className="xc-hero-copy">
+                <div className="xc-page-top">
+                  <span className="xc-hero-campus">
+                    <MapPin size={15} /> 星河大学
+                  </span>
+                  <span className="xc-simulation">模拟服务</span>
+                </div>
                 <h1>校园共享冰箱</h1>
-                <p>
-                  {state.fridges.length} 个校园点位，当前有{' '}
-                  <strong>{counts.free}</strong> 个空闲储物格。
-                </p>
+                <p>按小时预约储物格，冷藏或冷冻食品。</p>
+                <div className="xc-overview">
+                  <span><b>{state.fridges.length}</b> 个校园点位</span>
+                  <span>
+                    <i className="xc-dot" /> <b>{counts.free}</b> 格空闲
+                  </span>
+                </div>
                 <div className="xc-quick">
                   <button
                     className="xc-primary"
                     onClick={() => quickBook('chilled')}
+                    aria-label="预约冷藏"
+                    aria-describedby="xc-chilled-rate"
                   >
-                    <Thermometer size={17} /> 预约冷藏{' '}
-                    <ArrowUpRight size={14} />
+                    <Thermometer size={19} />
+                    <span>
+                      预约冷藏
+                      <small id="xc-chilled-rate">{price('chilled', 1)} 元 / 小时</small>
+                    </span>
+                    <ArrowUpRight size={15} className="xc-quick-arrow" />
                   </button>
                   <button
                     className="xc-secondary"
                     onClick={() => quickBook('frozen')}
+                    aria-label="预约冷冻"
+                    aria-describedby="xc-frozen-rate"
                   >
-                    <Snowflake size={17} /> 预约冷冻 <ArrowUpRight size={14} />
+                    <Snowflake size={19} />
+                    <span>
+                      预约冷冻
+                      <small id="xc-frozen-rate">{price('frozen', 1)} 元 / 小时</small>
+                    </span>
+                    <ArrowUpRight size={15} className="xc-quick-arrow" />
                   </button>
                 </div>
-                <small>
-                  冷藏 {price('chilled', 1)} 元 / 小时 <i /> 冷冻{' '}
-                  {price('frozen', 1)} 元 / 小时
-                </small>
               </div>
               <CampusMap onSelect={(id) => openSite(id)} />
             </section>
@@ -115,6 +131,7 @@ export default function Experience() {
         ) : (
           <StationGrid
             fridge={fridge}
+            fridges={state.fridges}
             slots={state.slots}
             filter={filter}
             setFilter={setFilter}
@@ -133,6 +150,29 @@ export default function Experience() {
         />
         <Guide />
       </div>
+      <nav className="xc-mobile-nav ui-glass" aria-label="学生服务">
+        <button
+          type="button"
+          className="xc-nav-campus"
+          onClick={() => (fridge ? openSite(null) : goToSection('xc-student-top'))}
+        >
+          <MapPin size={19} aria-hidden="true" /> 点位
+        </button>
+        <button
+          type="button"
+          className="xc-nav-orders"
+          onClick={() => goToSection('xc-my-orders')}
+        >
+          <ClipboardList size={19} aria-hidden="true" /> 订单
+        </button>
+        <button
+          type="button"
+          className="xc-nav-guide"
+          onClick={() => goToSection('xc-guide')}
+        >
+          <BookOpen size={19} aria-hidden="true" /> 指南
+        </button>
+      </nav>
       {dialog && (
         <BookingDialog
           key={dialog.id + dialog.action}
@@ -140,22 +180,18 @@ export default function Experience() {
           state={state}
           onClose={() => setDialog(null)}
           onSuccess={(message) => {
+            if (dialog.action === 'reserve') {
+              nextSection.current = 'xc-my-orders'
+              setHistory(false)
+            }
             setDialog(null)
             setToast(message)
             setNow(Date.now())
-            if (dialog.action === 'reserve') {
-              setHistory(false)
-              requestAnimationFrame(() =>
-                document
-                  .getElementById('xc-my-orders')
-                  ?.scrollIntoView?.({ behavior: 'instant', block: 'start' }),
-              )
-            }
           }}
         />
       )}
       {toast && (
-        <div className="xc-toast" role="status">
+        <div className="xc-toast ui-glass ui-enter" role="status">
           <CheckCircle2 size={18} />
           <span>{toast}</span>
           <button onClick={() => setToast('')} aria-label="关闭提示">

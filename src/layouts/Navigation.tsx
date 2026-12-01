@@ -72,7 +72,7 @@ export default function Navigation() {
   ))
   return (
     <header className={'site-header' + (scrolled ? ' elevated' : '')}>
-      <div className="site-header-inner">
+      <div className="site-header-inner ui-glass">
         <Link className="wordmark" aria-label="鲜存站首页" to="/">
           <img
             src={import.meta.env.BASE_URL + 'mark.svg'}
@@ -88,10 +88,20 @@ export default function Navigation() {
           {links}
         </nav>
         <div className="nav-actions">
-          <Link className="nav-student" to="/experience">
+          <Link
+            className="nav-student"
+            aria-current={
+              location.pathname === '/experience' ? 'page' : undefined
+            }
+            to="/experience"
+          >
             学生端体验 <ArrowUpRight size={15} />
           </Link>
-          <Link className="nav-admin" to="/admin">
+          <Link
+            className="nav-admin"
+            aria-current={location.pathname === '/admin' ? 'page' : undefined}
+            to="/admin"
+          >
             管理后台
           </Link>
           <button
@@ -111,11 +121,23 @@ export default function Navigation() {
         <nav
           id="mobile-navigation"
           aria-label="移动导航"
-          className="mobile-nav"
+          className="mobile-nav ui-glass"
         >
           {links}
-          <Link to="/experience">学生端体验</Link>
-          <Link to="/admin">管理后台</Link>
+          <Link
+            aria-current={
+              location.pathname === '/experience' ? 'page' : undefined
+            }
+            to="/experience"
+          >
+            学生端体验
+          </Link>
+          <Link
+            aria-current={location.pathname === '/admin' ? 'page' : undefined}
+            to="/admin"
+          >
+            管理后台
+          </Link>
         </nav>
       )}
     </header>

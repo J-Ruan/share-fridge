@@ -27,7 +27,7 @@ export default function App() {
             </div>
           }
         >
-          <div key={pathname}>
+          <div key={pathname} className="ui-enter">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/experience" element={<Experience />} />

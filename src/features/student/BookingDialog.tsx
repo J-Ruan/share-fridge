@@ -107,7 +107,7 @@ export default function BookingDialog({
       ) : (
         <>
           <div className="xc-dialog-location">
-            <span className="xc-site-icon">
+            <span className={'xc-site-icon ' + slot.type}>
               {slot.type === 'chilled' ? (
                 <Thermometer size={23} />
               ) : (
@@ -131,6 +131,7 @@ export default function BookingDialog({
                   <button
                     key={t}
                     type="button"
+                    className={t}
                     aria-pressed={t === slot.type}
                     disabled={
                       busy ||
@@ -161,7 +162,7 @@ export default function BookingDialog({
                 {action === 'reserve' ? '预计存放时长' : '延长时长'}
               </label>
               <div className="xc-duration-row">
-                <span>
+                <span id="xc-hours-range">
                   {limit > 0 ? '1–' + limit + ' 小时' : '已达 24 小时上限'}
                 </span>
                 <div className="xc-stepper">
@@ -180,6 +181,10 @@ export default function BookingDialog({
                     min={1}
                     max={limit}
                     id="xc-hours"
+                    aria-invalid={!valid}
+                    aria-describedby={
+                      valid ? 'xc-hours-range' : 'xc-hours-range xc-hours-error'
+                    }
                     value={hoursInput}
                     disabled={busy}
                     onChange={(e) => setHoursInput(e.target.value)}
@@ -198,7 +203,7 @@ export default function BookingDialog({
                 </div>
               </div>
               {!valid && (
-                <small className="xc-input-error">
+                <small className="xc-input-error" id="xc-hours-error">
                   请输入 1 至 {Math.max(1, limit)} 之间的整数小时。
                 </small>
               )}
@@ -211,7 +216,7 @@ export default function BookingDialog({
                     {typeLabels[slot.type]} {price(slot.type, 1)} 元 / 小时
                   </small>
                 </div>
-                <b>
+                <b aria-live="polite">
                   {valid
                     ? money(
                         price(

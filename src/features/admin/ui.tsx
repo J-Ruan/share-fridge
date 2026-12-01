@@ -80,6 +80,25 @@ export function Panel({
   )
 }
 
+export function TableScroll({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <div
+      className="ad-table-scroll"
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function Modal({
   children,
   ...props
