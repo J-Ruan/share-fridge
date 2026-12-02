@@ -4,7 +4,7 @@ import Experience from '../../pages/Experience'
 
 it('jumps to orders and returns to the campus overview from an open fridge', () => {
   render(<Experience />)
-  fireEvent.click(screen.getByRole('button', { name: '查看东区宿舍储物格' }))
+  fireEvent.click(screen.getByRole('button', { name: /^东区宿舍 A01/ }))
 
   const navigation = within(
     screen.getByRole('navigation', { name: '学生服务' }),

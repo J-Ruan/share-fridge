@@ -25,17 +25,26 @@ React 19、TypeScript 5.9、Vite 7、Tailwind CSS 4、React Router 7 的 HashRou
 
 悬浮导航与少量面板使用带不透明降级的玻璃材质。页面和交互动效使用 CSS，并适配减少动态效果偏好。业务 Store 和财务模型继续沿用现有实现。
 
+## 第四阶段交付
+
+新增 GitHub Pages 工作流，推送到 `main` 时安装锁定的依赖、执行检查并发布 `dist/`。发布后，作业从公开 HTTPS 地址校验首页、Vite 入口脚本和图标。页面的公开路径为 `/share-fridge/`，学生端和后台使用 HashRouter。[部署与故障排查](deployment.md)
+
+首屏沿用本地 WebP 和路由拆包。主页入场保留轻微位移，内容从第一帧可见。移动菜单选择章节后转移键盘焦点，操作按钮从可见文本生成无障碍名称，后台统计面板获得带标签的分组。
+
 ## 验证结果
 
 | 检查 | 结果 |
 | --- | --- |
 | `npm run typecheck`、`npm run lint` | 通过 |
-| `npm run test` | 6 个测试文件，19 项通过。包含学生端快捷导航、后台筛选与可聚焦表格、财务模型及业务回归 |
+| `npm run test` | 7 个测试文件，21 项通过。包含移动菜单焦点、JSON 导出和重置、完整财务假设及业务回归 |
 | `npm run build` | 生产构建成功，输出位于 `dist/` |
-| Chromium 生产预览 | 验证桌面、笔记本、平板和两种手机视口的三个页面。覆盖菜单、格口点击区、表格滚动、弹窗键盘焦点、预约后订单区焦点、减少动态效果和玻璃降级。双标签页回归预约、存放、取货、刷新恢复、维护禁约和同格并发预约 |
+| Chromium 156 生产预览 | 两个标签页覆盖冷藏与冷冻预约、存放、取货、取消、延期、历史订单、刷新、维护限制和订单与格口状态。Web Locks 与 IndexedDB 两种路径均通过同格并发预约测试 |
+| 后台和数据恢复 | 设备、格口和订单管理、模拟温度异常、经营统计、清空与重置。实际下载的 JSON 与持久化快照一致。测试了无效 JSON、错误版本和结构不一致的快照恢复 |
+| 响应式和基础无障碍 | 桌面与移动视口、菜单、触屏格口、原生弹窗键盘操作、表格滚动、减少动态效果和玻璃降级。移动测试使用 Chromium 模拟，未在真实 iOS 或 Android 设备上复验 |
+| 工作流 | actionlint 验证通过。公开发布结果见 [GitHub Actions](https://github.com/J-Ruan/share-fridge/actions/workflows/deploy.yml) |
 
 ## 使用限制
 
 设备、校园、订单、测温和收入均为模拟数据。不同设备、浏览器配置或网站来源之间的订单独立。隐私设置或存储容量限制可能阻止数据写入，操作界面会提示。管理后台面向课程演示，原型无需账户或支付，也不连接实体设备。
 
-[运行命令、目录结构与第四阶段任务](handoff.md) · [产品设计](product-design.md) · [财务假设](financial-assumptions.md) · [视觉规范](ui-guidelines.md)
+[运行命令、目录结构与发布维护](handoff.md) · [产品设计](product-design.md) · [财务假设](financial-assumptions.md) · [视觉规范](ui-guidelines.md)

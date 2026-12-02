@@ -13,7 +13,7 @@ afterEach(cleanup)
 
 it('reserves a chilled slot, stores food, extends the order and releases the slot after pickup', async () => {
   render(<Experience />)
-  fireEvent.click(screen.getByRole('button', { name: '查看东区宿舍储物格' }))
+  fireEvent.click(screen.getByRole('button', { name: /^东区宿舍 A01/ }))
   const available = screen.getAllByRole('button', {
     name: /A01-\d+ 冷藏 空闲/,
   })[0]

@@ -1,4 +1,4 @@
-# 鲜存站第三阶段交接
+# 鲜存站交付与维护
 
 ## 开发入口
 
@@ -31,10 +31,10 @@ LocalStorage 键为 `xiancunzhan.demo.v1`，快照包含 `version`、`fridges`�
 
 使用共用颜色、间距、圆角、阴影与动效令牌。玻璃样式只应用于导航、对话框和少量浮层。首页、学生端与后台的专用布局继续由各自样式文件维护。页面优先复用已有组件和本地产品图。
 
-## 第四阶段待办
+## 发布维护
 
-- 扩展浏览器回归矩阵，覆盖真实 iOS Safari、Android Chrome 和桌面 Chromium、Firefox、WebKit。验证键盘、减少动态效果、玻璃降级和低速网络。
-- 对生产构建记录 Lighthouse 与 Web Vitals 基线，检查主线程时间、首屏图片、脚本分包、布局偏移及低端设备上玻璃模糊的开销。根据实测结果调整。
-- 在仓库中确认 GitHub Pages 发布权限与部署来源，配置流水线并验证 `/share-fridge/` 下的静态资源、三个 HashRouter 入口和直接刷新。按发布检查结果记录公开地址与回滚方式。
+`main` 更新会触发 Pages 工作流。发布作业使用 `github-pages` 环境，完成后在公开 HTTPS 地址检查首页、入口脚本和图标。工作流的运行记录保留每次发布对应的提交。调整路径时保持 Vite 的 `/share-fridge/` 基础路径与 HashRouter 一致，并刷新三个入口进行检查。
 
-[实现和验证记录](implementation-status.md) · [产品设计](product-design.md) · [财务测算假设](financial-assumptions.md) · [视觉规范](ui-guidelines.md)
+后续浏览器回归优先覆盖真实 iOS Safari、Android Chrome 和桌面 Firefox，再与 Chromium 的模拟移动视口结果对照。修改预约、维护或损坏数据恢复时，使用两个标签页确认另一端能立即看到更新。
+
+[实现和验证记录](implementation-status.md) · [产品设计](product-design.md) · [财务测算假设](financial-assumptions.md) · [视觉规范](ui-guidelines.md) · [部署与回退](deployment.md)

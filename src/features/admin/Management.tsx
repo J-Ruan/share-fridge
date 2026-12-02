@@ -154,7 +154,7 @@ export function Devices({
                 <strong>{current.frozen}℃</strong>
               </div>
             </div>
-            <div className="ad-locker-mini" aria-label={f.id + ' 储物格状态图'}>
+            <div className="ad-locker-mini" role="group" aria-label={f.id + ' 储物格状态图'}>
               {slots.map((s) => (
                 <span
                   className={'ad-cell-' + s.status}

@@ -56,8 +56,6 @@ export function StationCards({
             <button
               key={fridge.id}
               className="xc-station-card"
-              aria-label={'查看' + fridge.location + '储物格'}
-              aria-describedby={`xc-${fridge.id}-availability xc-${fridge.id}-usage`}
               onClick={() => onSelect(fridge.id)}
             >
               <span className="xc-card-top">
@@ -72,7 +70,7 @@ export function StationCards({
                 <strong>{fridge.location}</strong>
                 <span className="xc-fridge-code">{fridge.id}</span>
               </span>
-              <span className="xc-site-count" id={`xc-${fridge.id}-availability`}>
+              <span className="xc-site-count">
                 <i
                   className={
                     'xc-dot ' + (fridge.maintenance ? 'maintenance' : 'free')
@@ -94,7 +92,7 @@ export function StationCards({
                   />
                 ))}
               </span>
-              <span className="xc-mini-stats" id={`xc-${fridge.id}-usage`}>
+              <span className="xc-mini-stats">
                 <span>
                   使用中 <b>{counts.occupied}</b>
                 </span>

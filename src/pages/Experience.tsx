@@ -95,26 +95,22 @@ export default function Experience() {
                   <button
                     className="xc-primary"
                     onClick={() => quickBook('chilled')}
-                    aria-label="预约冷藏"
-                    aria-describedby="xc-chilled-rate"
                   >
                     <Thermometer size={19} />
                     <span>
                       预约冷藏
-                      <small id="xc-chilled-rate">{price('chilled', 1)} 元 / 小时</small>
+                      <small>{price('chilled', 1)} 元 / 小时</small>
                     </span>
                     <ArrowUpRight size={15} className="xc-quick-arrow" />
                   </button>
                   <button
                     className="xc-secondary"
                     onClick={() => quickBook('frozen')}
-                    aria-label="预约冷冻"
-                    aria-describedby="xc-frozen-rate"
                   >
                     <Snowflake size={19} />
                     <span>
                       预约冷冻
-                      <small id="xc-frozen-rate">{price('frozen', 1)} 元 / 小时</small>
+                      <small>{price('frozen', 1)} 元 / 小时</small>
                     </span>
                     <ArrowUpRight size={15} className="xc-quick-arrow" />
                   </button>

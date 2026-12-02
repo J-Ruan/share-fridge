@@ -34,7 +34,7 @@ async function openStudentPage() {
 
 async function openEastDorm() {
   fireEvent.click(
-    await screen.findByRole('button', { name: '查看东区宿舍储物格' }),
+    await screen.findByRole('button', { name: /^东区宿舍 A01/ }),
   )
 }
 

@@ -10,6 +10,12 @@ const sections = [
   ['运营规划', '/#operations'],
 ] as const
 
+function focusSection(section: HTMLElement) {
+  section.tabIndex = -1
+  section.focus({ preventScroll: true })
+  section.scrollIntoView()
+}
+
 export default function Navigation() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
@@ -23,12 +29,12 @@ export default function Navigation() {
       return
     }
     const target = document.getElementById(id)
-    if (target) target.scrollIntoView()
+    if (target) focusSection(target)
     else {
       const observer = new MutationObserver(() => {
         const section = document.getElementById(id)
         if (section) {
-          section.scrollIntoView()
+          focusSection(section)
           observer.disconnect()
         }
       })
@@ -73,7 +79,7 @@ export default function Navigation() {
   return (
     <header className={'site-header' + (scrolled ? ' elevated' : '')}>
       <div className="site-header-inner ui-glass">
-        <Link className="wordmark" aria-label="鲜存站首页" to="/">
+        <Link className="wordmark" to="/">
           <img
             src={import.meta.env.BASE_URL + 'mark.svg'}
             width="37"
@@ -83,6 +89,7 @@ export default function Navigation() {
           <span>
             鲜存站<small>XIANCUNZHAN</small>
           </span>
+          <span className="sr-only"> 首页</span>
         </Link>
         <nav aria-label="项目导航" className="desktop-nav">
           {links}

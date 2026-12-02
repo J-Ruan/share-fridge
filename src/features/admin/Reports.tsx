@@ -60,6 +60,7 @@ function Metric({
   return (
     <div
       className={'ad-metric' + (featured ? ' featured' : '')}
+      role="group"
       aria-label={label}
     >
       <div>

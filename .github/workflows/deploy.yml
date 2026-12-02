@@ -1,0 +1,89 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm run test
+      - name: Build
+        run: npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+      - name: Check published site
+        shell: bash
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          : "${SITE_URL:?Missing GitHub Pages URL}"
+          site="${SITE_URL%/}"
+          responses=$(mktemp -d)
+          curl_options=(--fail --silent --show-error --location --proto '=https' --proto-redir '=https'
+            --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 10 --max-time 20 --retry-max-time 60)
+
+          curl "${curl_options[@]}" --url "$site/" --output "$responses/index.html"
+          if ! grep -Fq '<title>鲜存站' "$responses/index.html"; then
+            echo '::error::The published homepage is missing the 鲜存站 title.'
+            exit 1
+          fi
+
+          if ! entry=$(grep -oEm1 '/share-fridge/assets/index-[A-Za-z0-9_-]+\.js' "$responses/index.html"); then
+            echo '::error::The published homepage is missing the Vite entry script.'
+            exit 1
+          fi
+          curl "${curl_options[@]}" --url "$site/${entry#/share-fridge/}" --output /dev/null
+          curl "${curl_options[@]}" --url "$site/mark.svg" --output "$responses/mark.svg"
+          if ! grep -Fq '<svg' "$responses/mark.svg"; then
+            echo '::error::The published mark.svg did not return SVG content.'
+            exit 1
+          fi
+          echo "Verified public HTTPS homepage, entry script and icon at $site/"

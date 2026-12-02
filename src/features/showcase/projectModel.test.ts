@@ -17,6 +17,12 @@ describe('showcase planning data', () => {
   it('derives each forecast and the break-even volume from the budget and weighted rates', () => {
     expect(forecast.initialTotal).toBe(20000)
     expect(forecast.monthlyCost).toBe(1850)
+    expect(forecast).toMatchObject({
+      rates: { chilled: 1, frozen: 1.5 },
+      shares: { chilled: 0.6, frozen: 0.4 },
+      hoursPerOrder: 5,
+      daysPerMonth: 30,
+    })
     expect(forecast.averageRate).toBeCloseTo(1.2)
     expect(
       forecast.scenarios.map(({ dailyOrders, revenue, surplus }) => [
