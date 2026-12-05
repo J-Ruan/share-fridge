@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { expect, it } from 'vitest'
 import Experience from '../../pages/Experience'
 
 it('jumps to orders and returns to the campus overview from an open fridge', () => {
-  render(<Experience />)
+  render(<MemoryRouter><Experience /></MemoryRouter>)
   fireEvent.click(screen.getByRole('button', { name: /^东区宿舍 A01/ }))
 
   const navigation = within(

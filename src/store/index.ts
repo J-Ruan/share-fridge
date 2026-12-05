@@ -7,7 +7,7 @@ export type {
   SlotStatus,
   OrderStatus,
 } from './types'
-export { actions } from './actions'
+export { actions, reservationBlockReason } from './actions'
 export {
   analytics,
   slotCounts,

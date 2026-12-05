@@ -135,7 +135,7 @@ export default function BusinessSections() {
           </ul>
         </figure>
       </section>
-      <section className="showcase-section" aria-labelledby="budget-heading">
+      <section id="budget" className="showcase-section" aria-labelledby="budget-heading">
         <header className="showcase-heading">
           <h2 id="budget-heading">成本预算</h2>
           <p>预算假设仅用于方案测算，实际采购以询价为准。</p>

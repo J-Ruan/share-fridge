@@ -7,6 +7,7 @@ import {
   Snowflake,
   Thermometer,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { orderLabels, typeLabels } from '../../store'
 import type { Fridge, Order } from '../../store/types'
 
@@ -59,6 +60,7 @@ export function Orders({
   orders,
   history,
   setHistory,
+  orderHref,
   onAction,
   now,
 }: {
@@ -66,7 +68,8 @@ export function Orders({
   orders: Order[]
   history: boolean
   setHistory: (value: boolean) => void
-  onAction: (action: OrderAction, order: Order) => void
+  orderHref: (id: string) => string
+  onAction: (action: Exclude<OrderAction, 'details'>, order: Order) => void
   now: number
 }) {
   const active = orders.filter(
@@ -76,8 +79,7 @@ export function Orders({
     (o) => o.status === 'completed' || o.status === 'cancelled',
   )
   const shown = (history ? past : active)
-    .slice()
-    .sort((a, b) => b.createdAt - a.createdAt)
+    .sort((a, b) => history ? b.createdAt - a.createdAt : a.endsAt - b.endsAt)
   return (
     <section
       id="xc-my-orders"
@@ -109,7 +111,7 @@ export function Orders({
             <p>
               {history
                 ? '完成或取消后的订单会保存在这里。'
-                : '在上方选择服务点位，开始第一次预约。'}
+                : '选择服务点位，开始第一次预约。'}
             </p>
           </div>
         </div>
@@ -154,12 +156,9 @@ export function Orders({
                 </p>
               )}
               <div className="xc-order-actions">
-                <button
-                  className="xc-text"
-                  onClick={() => onAction('details', order)}
-                >
+                <Link className="xc-text" to={orderHref(order.id)} state={{ fromStudentOrders: true }}>
                   订单详情 <ArrowRight size={14} />
-                </button>
+                </Link>
                 <div>
                   {order.status === 'pending' && (
                     <>

@@ -1,7 +1,7 @@
 import { createDemoData, HOUR, initialRepairs, STUDENT_ID } from './data'
 import { change } from './persistence'
 import { price } from './pricing'
-import type { DemoState, Order, Slot } from './types'
+import type { DemoState, Fridge, Order, Slot } from './types'
 
 function fridgeById(state: DemoState, id: string) {
   const fridge = state.fridges.find((item) => item.id === id)
@@ -27,15 +27,20 @@ function updateIdleSlot(state: DemoState, slot: Slot) {
   slot.endsAt = null
 }
 
+export function reservationBlockReason(fridge: Fridge, slot?: Slot) {
+  if (fridge.anomaly) return '设备模拟温度异常，已暂停新预约。'
+  if (fridge.maintenance) return '设备正在维护，已暂停新预约。'
+  if (slot?.status === 'maintenance') return '储物格正在维护，请选择其他空闲格。'
+  if (slot && slot.status !== 'free') return '储物格已被占用，请选择其他空闲格。'
+  return null
+}
+
 export const actions = {
   reserve(slotId: string, hours: number) {
     return change((state) => {
       const slot = slotById(state, slotId)
-      if (
-        slot.status !== 'free' ||
-        fridgeById(state, slot.fridgeId).maintenance
-      )
-        throw new Error('储物格已被预约或正在维护，请选择其他空闲格。')
+      const reason = reservationBlockReason(fridgeById(state, slot.fridgeId), slot)
+      if (reason) throw new Error(reason)
       const amount = price(slot.type, hours)
       const createdAt = Date.now()
       const bytes = crypto.getRandomValues(new Uint8Array(5))
@@ -131,9 +136,23 @@ export const actions = {
           updateIdleSlot(state, slot)
     })
   },
-  setAnomaly(fridgeId: string, anomaly: boolean) {
+  setAnomaly(
+    fridgeId: string,
+    anomaly: boolean,
+    expected?: { startedAt: number | undefined },
+  ) {
     return change((state) => {
-      fridgeById(state, fridgeId).anomaly = anomaly
+      const fridge = fridgeById(state, fridgeId)
+      if (
+        !anomaly &&
+        fridge.anomaly &&
+        expected &&
+        fridge.anomalyStartedAt !== expected.startedAt
+      )
+        throw new Error('设备出现了新的模拟温度异常，请重新复检后再恢复。')
+      if (anomaly && !fridge.anomaly) fridge.anomalyStartedAt = Date.now()
+      if (!anomaly) delete fridge.anomalyStartedAt
+      fridge.anomaly = anomaly
     })
   },
   resolveException(orderId: string) {
@@ -154,6 +173,7 @@ export const actions = {
       for (const fridge of state.fridges) {
         fridge.maintenance = false
         fridge.anomaly = false
+        delete fridge.anomalyStartedAt
       }
       for (const slot of state.slots) {
         if (slot.orderId) continue

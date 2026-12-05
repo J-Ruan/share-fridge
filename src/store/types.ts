@@ -7,6 +7,8 @@ export interface Fridge {
   location: string
   maintenance: boolean
   anomaly: boolean
+  /** Active simulated event start. Older saved events may have no timestamp. */
+  anomalyStartedAt?: number
 }
 
 export interface Slot {

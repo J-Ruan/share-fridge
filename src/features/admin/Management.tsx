@@ -20,9 +20,10 @@ import {
   temperatures,
   typeLabels,
 } from '../../store'
-import type { DemoState, Order } from '../../store'
+import type { DemoState, Order, Slot } from '../../store'
 import { Empty, Modal, money, Panel, Status, TableScroll, time } from './ui'
 import type { Confirm } from './ui'
+import TemperatureTrend from './TemperatureTrend'
 
 function Filter({
   label,
@@ -219,18 +220,22 @@ export function Devices({
 export function Slots({
   state,
   confirm,
-  initialDevice,
+  device,
+  selectDevice,
   openOrder,
 }: {
   state: DemoState
   confirm: Confirm
-  initialDevice: string
+  device: string
+  selectDevice: (id: string) => void
   openOrder: (id: string) => void
 }) {
-  const [device, setDevice] = useState(initialDevice)
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
   const [p, setPage] = useState(1)
+  const [slotId, setSlotId] = useState<string | null>(null)
+  const detail = state.slots.find((slot) => slot.id === slotId)
+  const focusedDevice = state.fridges.find((fridge) => fridge.id === device)
   const selected = state.slots.filter(
     (s) =>
       (!device || s.fridgeId === device) &&
@@ -239,6 +244,42 @@ export function Slots({
   )
   const size = 20,
     page = Math.min(p, Math.max(1, Math.ceil(selected.length / size)))
+
+  function slotStatus(slot: Slot) {
+    const fridge = state.fridges.find((item) => item.id === slot.fridgeId)
+    return fridge?.anomaly && slot.status === 'free' ? (
+      <span className="ad-live warn">暂停预约</span>
+    ) : (
+      <Status status={slot.status} />
+    )
+  }
+
+  function slotAction(slot: Slot) {
+    const fridge = state.fridges.find((item) => item.id === slot.fridgeId)
+    if (slot.orderId) return <span className="ad-muted">订单占用</span>
+    if (fridge?.maintenance) return <span className="ad-muted">整机维护中</span>
+    const releasing = slot.status === 'maintenance'
+    return (
+      <button
+        className="ad-link"
+        onClick={() => {
+          setSlotId(null)
+          confirm({
+            title: (releasing ? '结束' : '设置') + '储物格维护',
+            description: releasing
+              ? `结束 ${slot.id} 的独立维护。设备仍可能因温度异常暂停预约。`
+              : `暂停 ${slot.id} 的预约服务，直到结束维护。`,
+            label: releasing ? '确认恢复' : '确认维护',
+            perform: () => actions.setSlotMaintenance(slot.id, !releasing),
+            success: '储物格状态已更新',
+          })
+        }}
+      >
+        {releasing ? '结束维护' : '设为维护'}
+      </button>
+    )
+  }
+
   return (
     <Panel
       title="储物格清单"
@@ -250,7 +291,7 @@ export function Slots({
           value={device}
           options={fridgeOptions(state)}
           onChange={(v) => {
-            setDevice(v)
+            selectDevice(v)
             setPage(1)
           }}
         />
@@ -273,33 +314,32 @@ export function Slots({
           }}
         />
       </div>
+      {focusedDevice?.anomaly && (
+        <p className="ad-alert ad-alert-with-copy">
+          <CircleAlert size={16} aria-hidden="true" />
+          <span>双温区因模拟温度异常暂停新预约，已存放订单仍可取件。</span>
+        </p>
+      )}
       {selected.length ? (
         <TableScroll label="储物格清单">
-          <table>
+          <table className="ad-compact-table">
             <thead>
               <tr>
                 <th>储物格编号</th>
-                <th>存储类型</th>
+                <th className="ad-wide-cell">存储类型</th>
                 <th>当前状态</th>
-                <th>关联订单</th>
-                <th>预计结束</th>
+                <th className="ad-wide-cell">关联订单</th>
+                <th className="ad-wide-cell">预计结束</th>
                 <th>操作</th>
               </tr>
             </thead>
             <tbody>
-              {selected.slice((page - 1) * size, page * size).map((s) => {
-                const deviceHeld = Boolean(
-                  state.fridges.find((f) => f.id === s.fridgeId)?.maintenance,
-                )
-                const releasing = s.status === 'maintenance'
-                return (
+              {selected.slice((page - 1) * size, page * size).map((s) => (
                   <tr key={s.id}>
                     <td className="ad-code">{s.id}</td>
-                    <td>{typeLabels[s.type]}</td>
-                    <td>
-                      <Status status={s.status} />
-                    </td>
-                    <td>
+                    <td className="ad-wide-cell">{typeLabels[s.type]}</td>
+                    <td>{slotStatus(s)}</td>
+                    <td className="ad-wide-cell">
                       {s.orderId ? (
                         <button
                           className="ad-link"
@@ -311,38 +351,19 @@ export function Slots({
                         '—'
                       )}
                     </td>
-                    <td>{s.endsAt ? time(s.endsAt) : '—'}</td>
+                    <td className="ad-wide-cell">{s.endsAt ? time(s.endsAt) : '—'}</td>
                     <td>
-                      {s.orderId ? (
-                        <span className="ad-muted">订单占用</span>
-                      ) : deviceHeld ? (
-                        <span className="ad-muted">整机维护中</span>
-                      ) : (
-                        <button
-                          className="ad-link"
-                          onClick={() =>
-                            confirm({
-                              title:
-                                (releasing ? '结束' : '设置') + '储物格维护',
-                              description: releasing
-                                ? '将 ' + s.id + ' 恢复为空闲，学生可重新预约。'
-                                : '暂停 ' +
-                                  s.id +
-                                  ' 的预约服务，直到结束维护。',
-                              label: releasing ? '确认恢复' : '确认维护',
-                              perform: () =>
-                                actions.setSlotMaintenance(s.id, !releasing),
-                              success: '储物格状态已更新',
-                            })
-                          }
-                        >
-                          {releasing ? '结束维护' : '设为维护'}
-                        </button>
-                      )}
+                      <div className="ad-slot-wide-action">{slotAction(s)}</div>
+                      <button
+                        className="ad-link ad-slot-compact-action"
+                        aria-label={`查看 ${s.id} 格口详情`}
+                        onClick={() => setSlotId(s.id)}
+                      >
+                        详情
+                      </button>
                     </td>
                   </tr>
-                )
-              })}
+              ))}
             </tbody>
           </table>
         </TableScroll>
@@ -358,18 +379,52 @@ export function Slots({
         size={size}
         change={setPage}
       />
+      {detail && (
+        <Modal title={`${detail.id} 格口详情`} onClose={() => setSlotId(null)}>
+          <dl className="ad-detail">
+            <div>
+              <dt>存储类型</dt>
+              <dd>{typeLabels[detail.type]}</dd>
+            </div>
+            <div>
+              <dt>当前状态</dt>
+              <dd>{slotStatus(detail)}</dd>
+            </div>
+            <div>
+              <dt>预计结束</dt>
+              <dd>{detail.endsAt ? time(detail.endsAt) : '—'}</dd>
+            </div>
+          </dl>
+          <div className="ad-modal-actions">
+            {detail.orderId ? (
+              <button
+                className="ad-btn primary"
+                onClick={() => {
+                  setSlotId(null)
+                  openOrder(detail.orderId!)
+                }}
+              >
+                查看关联订单
+              </button>
+            ) : slotAction(detail)}
+          </div>
+        </Modal>
+      )}
     </Panel>
   )
 }
 
 export function Orders({
   state,
+  device,
+  selectDevice,
   openOrder,
 }: {
   state: DemoState
+  device: string
+  selectDevice: (id: string) => void
   openOrder: (id: string) => void
 }) {
-  const [device, setDevice] = useState('')
   const [status, setStatus] = useState('')
   const [p, setPage] = useState(1)
   const selected = state.orders
@@ -400,20 +455,20 @@ export function Orders({
           value={device}
           options={fridgeOptions(state)}
           onChange={(v) => {
-            setDevice(v)
+            selectDevice(v)
             setPage(1)
           }}
         />
       </div>
       {selected.length ? (
         <TableScroll label="模拟订单清单">
-          <table>
+          <table className="ad-compact-table">
             <thead>
               <tr>
-                <th>订单编号</th>
+                <th className="ad-wide-cell">订单编号</th>
                 <th>储物格</th>
-                <th>预计金额</th>
-                <th>预约时间</th>
+                <th className="ad-wide-cell">预计金额</th>
+                <th className="ad-wide-cell">预约时间</th>
                 <th>订单状态</th>
                 <th>操作</th>
               </tr>
@@ -421,15 +476,16 @@ export function Orders({
             <tbody>
               {selected.slice((page - 1) * size, page * size).map((o) => (
                 <tr key={o.id}>
-                  <td className="ad-code">
+                  <td className="ad-code ad-wide-cell">
                     {o.id}
                     {o.exception && <span className="ad-exception">异常</span>}
                   </td>
                   <td>{o.slotId}</td>
-                  <td>¥{money(o.amount)}</td>
-                  <td>{time(o.createdAt)}</td>
+                  <td className="ad-wide-cell">¥{money(o.amount)}</td>
+                  <td className="ad-wide-cell">{time(o.createdAt)}</td>
                   <td>
                     <Status status={o.status} />
+                    {o.exception && <span className="ad-exception ad-mobile-exception">异常</span>}
                   </td>
                   <td>
                     <button className="ad-link" onClick={() => openOrder(o.id)}>
@@ -508,11 +564,19 @@ export function OrderDetail({
 
 export function Temperature({
   state,
+  device,
+  selectDevice,
   confirm,
+  showSlots,
 }: {
   state: DemoState
+  device: string
+  selectDevice: (id: string) => void
   confirm: Confirm
+  showSlots: (id: string) => void
 }) {
+  const fridges = state.fridges.filter((fridge) => !device || fridge.id === device)
+  const now = Date.now()
   return (
     <>
       <p className="ad-note">
@@ -521,9 +585,17 @@ export function Temperature({
           temperatureTargets.chilled
         }℃，冷冻 {temperatureTargets.frozen}℃。
       </p>
+      <div className="ad-filters">
+        <Filter
+          label="冰箱编号"
+          value={device}
+          options={fridgeOptions(state)}
+          onChange={selectDevice}
+        />
+      </div>
       <div className="ad-temp-list">
-        {state.fridges.map((f) => {
-          const values = temperatures(f)
+        {fridges.map((f) => {
+          const values = temperatures(f, now)
           const latest = values[values.length - 1]
           return (
             <Panel
@@ -532,11 +604,11 @@ export function Temperature({
               className="ad-temperature"
               aside={
                 <span className={'ad-live ' + (f.anomaly ? 'warn' : '')}>
-                  {f.anomaly ? '模拟异常' : '温度正常'}
+                  {f.anomaly ? '模拟温度异常' : '模拟温度正常'}
                 </span>
               }
             >
-              <div className="ad-temp-pair">
+              <div className="ad-temp-pair ad-temp-pair-trend">
                 <div>
                   <span>
                     <Thermometer size={15} /> 冷藏模拟温度
@@ -544,6 +616,12 @@ export function Temperature({
                   <strong className="ad-value" key={latest.chilled}>
                     {latest.chilled}℃
                   </strong>
+                  <TemperatureTrend
+                    readings={values}
+                    type="chilled"
+                    anomaly={f.anomaly}
+                    anomalyStartedAt={f.anomalyStartedAt}
+                  />
                 </div>
                 <div>
                   <span>
@@ -552,29 +630,44 @@ export function Temperature({
                   <strong className="ad-value" key={latest.frozen}>
                     {latest.frozen}℃
                   </strong>
+                  <TemperatureTrend
+                    readings={values}
+                    type="frozen"
+                    anomaly={f.anomaly}
+                    anomalyStartedAt={f.anomalyStartedAt}
+                  />
                 </div>
               </div>
               {f.anomaly && (
-                <div className="ad-alert">
-                  <CircleAlert size={16} />
-                  模拟温度超出目标范围，请检查设备。
-                </div>
+                <p className="ad-alert ad-alert-with-copy">
+                  <CircleAlert size={16} aria-hidden="true" />
+                  <span>双温区因模拟温度异常暂停新预约，已存放订单仍可取件。</span>
+                </p>
               )}
               <div className="ad-row-actions">
+                <button className="ad-btn" onClick={() => showSlots(f.id)}>
+                  {f.anomaly ? '查看受影响格口' : '查看格口'}
+                </button>
                 <button
-                  className="ad-btn"
+                  className={`ad-btn ${f.anomaly ? 'primary' : 'soft'}`}
                   onClick={() =>
                     confirm({
-                      title: f.anomaly ? '恢复正常温度' : '演示温度异常',
-                      description:
-                        '更新 ' + f.id + ' 的模拟温度读数与设备异常提示。',
-                      label: '确认模拟',
-                      perform: () => actions.setAnomaly(f.id, !f.anomaly),
-                      success: '模拟温度已更新',
+                      title: f.anomaly ? '复检并恢复预约' : '模拟温度异常并暂停预约',
+                      description: f.anomaly
+                        ? `确认 ${f.id} 双温区的模拟读数已复检，可以解除温度暂停。独立格口与整机维护状态继续保留。`
+                        : `将 ${f.id} 标为模拟温度异常并暂停两个温区的新预约。已存放订单仍可取件。`,
+                      label: f.anomaly ? '确认复检恢复' : '确认模拟暂停',
+                      perform: () =>
+                        actions.setAnomaly(
+                          f.id,
+                          !f.anomaly,
+                          f.anomaly ? { startedAt: f.anomalyStartedAt } : undefined,
+                        ),
+                      success: f.anomaly ? '已解除温度暂停' : '已暂停两个温区的新预约',
                     })
                   }
                 >
-                  {f.anomaly ? '恢复正常温度' : '模拟温度异常'}
+                  {f.anomaly ? '复检并恢复' : '模拟异常并暂停'}
                 </button>
               </div>
             </Panel>

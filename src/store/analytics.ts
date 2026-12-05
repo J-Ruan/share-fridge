@@ -80,12 +80,24 @@ export function analytics(state: DemoState, now = Date.now()) {
 }
 
 export const temperatureTargets = { chilled: 4, frozen: -18 }
+const readingTime = new Intl.DateTimeFormat('zh-CN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
 export function temperatures(fridge: Fridge, now = Date.now()) {
   const hour = Math.floor(now / HOUR)
   const offset = Number(fridge.id.slice(1))
   return Array.from({ length: 12 }, (_, i) => {
     const time = hour - 11 + i
-    const abnormal = fridge.anomaly && i >= 9 ? (i - 8) * 1.5 : 0
+    const timestamp = i === 11 ? now : time * HOUR
+    const start = fridge.anomalyStartedAt
+    let abnormal = 0
+    if (fridge.anomaly) {
+      if (start === undefined) abnormal = Math.max(0, i - 8) * 1.5
+      else if (timestamp >= start)
+        abnormal = Math.min(4.5, 3 + Math.floor((timestamp - start) / HOUR) * 0.75)
+    }
     const chilled =
       temperatureTargets.chilled +
       Math.sin(time * 1.3 + offset) * 0.45 +
@@ -95,7 +107,8 @@ export function temperatures(fridge: Fridge, now = Date.now()) {
       Math.cos(time + offset) * 0.65 +
       abnormal * 1.2
     return {
-      label: String(new Date(time * HOUR).getHours()).padStart(2, '0') + ':00',
+      timestamp,
+      label: readingTime.format(timestamp),
       chilled: Number(chilled.toFixed(1)),
       frozen: Number(frozen.toFixed(1)),
     }

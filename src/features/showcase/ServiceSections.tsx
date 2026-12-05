@@ -105,32 +105,6 @@ const roadmap = [
   },
 ]
 
-export function ProductFacts() {
-  return (
-    <dl className="home-product-facts ui-glass" aria-label="共享冰箱设计规格">
-      <div>
-        <dt>{CAMPUS_DEMO_LABEL}</dt>
-        <dd>
-          {campusSites.length} <small>处</small>
-        </dd>
-      </div>
-      <div>
-        <dt>每台设计格口</dt>
-        <dd>
-          {zones.length * slotsPerZone} <small>格</small>
-        </dd>
-      </div>
-      <div>
-        <dt>设备设计目标</dt>
-        <dd>
-          {temperatureTargets.chilled}<small>°C</small> /{' '}
-          {temperatureTargets.frozen}<small>°C</small>
-        </dd>
-      </div>
-    </dl>
-  )
-}
-
 export function ProjectOverview() {
   return (
     <div className="home-container">
@@ -140,7 +114,7 @@ export function ProjectOverview() {
         aria-labelledby="intro-heading"
       >
         <header className="showcase-heading">
-          <h2 id="intro-heading">项目背景与校园痛点</h2>
+          <h2 id="intro-heading">为什么需要鲜存站</h2>
           <p>
             校园里的冷藏需求常由一盒水果、一杯饮品或一次活动触发。鲜存站面向这些短时存放场景。
           </p>
@@ -156,34 +130,14 @@ export function ProjectOverview() {
         </div>
       </section>
       <section
-        className="showcase-section showcase-solution"
-        aria-labelledby="solution-heading"
-      >
-        <header className="showcase-heading">
-          <h2 id="solution-heading">解决方案</h2>
-          <p>
-            在宿舍和教学区附近集中布置共享冰箱。学生按需预约独立格口，用完即释放，场地方与运营人员共同协调供电和维护。
-          </p>
-        </header>
-        <ul className="showcase-sites" aria-label={CAMPUS_DEMO_LABEL}>
-          {campusSites.map(({ id, location }) => (
-            <li key={id}>
-              <MapPin size={18} aria-hidden="true" />
-              <strong>{location}</strong>
-              <span>{id}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="showcase-note">以上为校园演示点位，仅用于体验预约流程。</p>
-      </section>
-      <section
+        id="product"
         className="showcase-section showcase-product-section"
         aria-labelledby="product-heading"
       >
         <header className="showcase-heading">
           <h2 id="product-heading">产品设计</h2>
           <p>
-            概念方案采用独立编号格口、智能锁与分区温控。管理后台演示设备状态和模拟温度。
+            冰箱分为冷藏、冷冻两个温区，独立格口用智能锁管理。学生取货后释放格口，后台可查看设备状态和模拟温度。
           </p>
         </header>
         <figure className="showcase-product">
@@ -212,6 +166,21 @@ export function ProjectOverview() {
             </div>
           ))}
         </figure>
+        <div className="showcase-campus">
+          <div>
+            <h3>校园演示点位</h3>
+            <p>试点拟靠近宿舍与教学区，由校方和运营方协调供电与维护。</p>
+          </div>
+          <ul className="showcase-sites" aria-label={CAMPUS_DEMO_LABEL}>
+            {campusSites.map(({ id, location }) => (
+              <li key={id}>
+                <MapPin size={18} aria-hidden="true" />
+                <strong>{location}</strong>
+                <span>{id}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </div>
   )
@@ -219,13 +188,8 @@ export function ProjectOverview() {
 
 export function ServiceFlow() {
   return (
-    <section
-      className="home-container showcase-section"
-      aria-labelledby="flow-heading"
-    >
-      <header className="showcase-heading">
-        <h2 id="flow-heading">服务流程</h2>
-      </header>
+    <section className="showcase-service-flow" aria-labelledby="flow-heading">
+      <h3 id="flow-heading">服务流程</h3>
       <ol className="showcase-flow">
         {steps.map(({ title, text, icon: Icon }, index) => (
           <li key={title}>
@@ -239,7 +203,7 @@ export function ServiceFlow() {
                 aria-hidden="true"
               />
             )}
-            <h3>{title}</h3>
+            <h4>{title}</h4>
             <p>{text}</p>
           </li>
         ))}

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import {
   ArrowRight,
   Boxes,
+  CircleAlert,
   CircleDollarSign,
   ClipboardList,
   Grid2X2,
@@ -11,7 +12,7 @@ import {
   Thermometer,
 } from 'lucide-react'
 import { analytics, CAMPUS_DEMO_LABEL, slotCounts } from '../../store'
-import type { DemoState } from '../../store'
+import type { DemoState, Order } from '../../store'
 import { Empty, money, Panel, Status, TableScroll, time } from './ui'
 import type { View } from './ui'
 
@@ -137,15 +138,59 @@ export function Overview({
   openOrder,
 }: {
   state: DemoState
-  navigate: (v: View) => void
+  navigate: (v: View, device?: string) => void
   openOrder: (id: string) => void
 }) {
   const a = analytics(state)
   const orders = [...state.orders]
     .sort((l, r) => r.createdAt - l.createdAt)
     .slice(0, 5)
+  const affected = state.fridges.filter((fridge) => fridge.anomaly)
+  const orderAlerts = state.orders.filter((order) => order.exception)
   return (
     <>
+      <div className="ad-overview-priority">
+        <Panel title="待处理异常" className="ad-priority">
+          {affected.length === 0 && orderAlerts.length === 0 ? (
+            <p className="ad-meta">暂无待处理异常</p>
+          ) : (
+            <ul className="ad-priority-list">
+              {affected.map((fridge) => (
+                <li key={fridge.id}>
+                  <CircleAlert size={17} aria-hidden="true" />
+                  <div>
+                    <strong>{fridge.location} · {fridge.id}</strong>
+                    <span>模拟温度异常 · 新预约已暂停</span>
+                  </div>
+                  <button
+                    className="ad-link"
+                    onClick={() => navigate('temperature', fridge.id)}
+                  >
+                    查看温度 <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+              {orderAlerts.map((order) => (
+                <li key={order.id}>
+                  <CircleAlert size={17} aria-hidden="true" />
+                  <div>
+                    <strong>{order.slotId} · 模拟订单异常</strong>
+                    <span>{order.exception}</span>
+                  </div>
+                  <button className="ad-link" onClick={() => openOrder(order.id)}>
+                    查看订单 <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <RecentOrders
+          orders={orders}
+          openList={() => navigate('orders')}
+          openOrder={openOrder}
+        />
+      </div>
       <div className="ad-metrics">
         <Metric
           label="累计模拟营业额"
@@ -225,23 +270,37 @@ export function Overview({
           {a.total} 格
         </div>
       </Panel>
+    </>
+  )
+}
+
+function RecentOrders({
+  orders,
+  openList,
+  openOrder,
+}: {
+  orders: Order[]
+  openList: () => void
+  openOrder: (id: string) => void
+}) {
+  return (
       <Panel
         title="最近模拟订单"
         aside={
-          <button className="ad-link" onClick={() => navigate('orders')}>
+          <button className="ad-link" onClick={openList}>
             全部订单 <ArrowRight size={14} />
           </button>
         }
       >
         {orders.length ? (
           <TableScroll label="最近模拟订单">
-            <table>
+            <table className="ad-compact-table">
               <thead>
                 <tr>
-                  <th>订单编号</th>
+                  <th className="ad-wide-cell">订单编号</th>
                   <th>储物格</th>
-                  <th>预约时间</th>
-                  <th>金额</th>
+                  <th className="ad-wide-cell">预约时间</th>
+                  <th className="ad-wide-cell">金额</th>
                   <th>订单状态</th>
                   <th>操作</th>
                 </tr>
@@ -249,10 +308,10 @@ export function Overview({
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
-                    <td className="ad-code">{o.id}</td>
+                    <td className="ad-code ad-wide-cell">{o.id}</td>
                     <td>{o.slotId}</td>
-                    <td>{time(o.createdAt)}</td>
-                    <td>¥{money(o.amount)}</td>
+                    <td className="ad-wide-cell">{time(o.createdAt)}</td>
+                    <td className="ad-wide-cell">¥{money(o.amount)}</td>
                     <td>
                       <Status status={o.status} />
                     </td>
@@ -276,7 +335,6 @@ export function Overview({
           />
         )}
       </Panel>
-    </>
   )
 }
 

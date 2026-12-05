@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Activity,
   BookOpenCheck,
@@ -11,7 +12,6 @@ import {
   Grid2X2,
   LayoutDashboard,
   LoaderCircle,
-  MapPin,
   PanelLeft,
   Refrigerator,
   Settings2,
@@ -60,7 +60,7 @@ const sections = [
     id: 'temperature',
     label: '温度监控',
     icon: Activity,
-    detail: '查看各点位的当前模拟温度。',
+    detail: '核对模拟温度趋势，处理异常和预约暂停。',
   },
   {
     id: 'analytics',
@@ -78,41 +78,72 @@ const sections = [
 
 export default function Admin() {
   const state = useFridgeStore()
-  const [view, setView] = useState<View>('overview')
-  const [initialDevice, setInitialDevice] = useState('')
-  const [orderId, setOrderId] = useState<string | null>(null)
-  const [confirmation, setConfirmation] = useState<ConfirmAction | null>(null)
+  const { key: locationKey, state: locationState } = useLocation()
+  const moveInHistory = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const requestedView = params.get('view')
+  const requestedDevice = params.get('device')
+  const current = sections.find((section) => section.id === requestedView) ?? sections[0]
+  const view = current.id
+  const device = state.fridges.find((fridge) => fridge.id === requestedDevice)?.id ?? ''
+  const orderId = params.get('order')
+  const order = state.orders.find((candidate) => candidate.id === orderId)
+  const [pending, setPending] = useState<{
+    action: ConfirmAction
+    locationKey: string
+    error: string
+  } | null>(null)
+  const confirmation = pending?.locationKey === locationKey ? pending : null
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
-  const [error, setError] = useState('')
   const [toast, setToast] = useState('')
-  const current = sections.find((s) => s.id === view)!
-  const order = state.orders.find((o) => o.id === orderId)
+  useEffect(() => {
+    setPending((current) => (current?.locationKey === locationKey ? current : null))
+  }, [locationKey])
   useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(''), 4200)
     return () => window.clearTimeout(timer)
   }, [toast])
   function navigate(next: View, filter = '') {
-    setInitialDevice(filter)
-    setOrderId(null)
-    setView(next)
+    const nextParams = new URLSearchParams()
+    if (next !== 'overview') nextParams.set('view', next)
+    if (filter) nextParams.set('device', filter)
+    setParams(nextParams)
     if (window.scrollY > 80) window.scrollTo({ top: 0, behavior: 'instant' })
   }
+  function selectDevice(id: string) {
+    const nextParams = new URLSearchParams(params)
+    if (id) nextParams.set('device', id)
+    else nextParams.delete('device')
+    setParams(nextParams)
+  }
+  function openOrder(id: string | null) {
+    const nextParams = new URLSearchParams(params)
+    if (id) {
+      nextParams.set('order', id)
+      setParams(nextParams, { state: { openedAdminOrder: id } })
+    } else if (orderId && locationState?.openedAdminOrder === orderId) {
+      moveInHistory(-1)
+    } else {
+      nextParams.delete('order')
+      setParams(nextParams, { replace: true })
+    }
+  }
   function confirm(action: ConfirmAction) {
-    setError('')
-    setConfirmation(action)
+    setPending({ action, locationKey, error: '' })
   }
   async function run() {
     if (!confirmation || lock.current) return
     lock.current = true
     setBusy(true)
     try {
-      await confirmation.perform()
-      setConfirmation(null)
-      setToast(confirmation.success)
+      await confirmation.action.perform()
+      setPending((current) => (current === confirmation ? null : current))
+      setToast(confirmation.action.success)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '操作失败，请稍后重试')
+      const error = err instanceof Error ? err.message : '操作失败，请稍后重试'
+      setPending((current) => (current === confirmation ? { ...confirmation, error } : current))
     } finally {
       lock.current = false
       setBusy(false)
@@ -164,6 +195,18 @@ export default function Admin() {
               <span aria-hidden="true">/</span>
               <strong>{current.label}</strong>
             </div>
+            <select
+              className="ad-mobile-switcher"
+              aria-label="切换后台模块"
+              value={view}
+              onChange={(event) => navigate(event.target.value as View)}
+            >
+              {sections.map((section) => (
+                <option key={section.id} value={section.id}>
+                  {section.label}
+                </option>
+              ))}
+            </select>
             <span className="ad-simulation">
               <FlaskConical size={14} />
               模拟数据
@@ -175,16 +218,20 @@ export default function Admin() {
               <p>{current.detail}</p>
             </div>
           </div>
-          <div className="ad-mobile-campus">
-            <MapPin size={13} />
-            {CAMPUS_DEMO_LABEL}
-          </div>
           <div key={view} className="ad-content ui-enter">
+            {orderId && !order && (
+              <div className="ad-note" role="status">
+                当前浏览器找不到这条模拟订单。
+                <button className="ad-link" onClick={() => openOrder(null)}>
+                  关闭提示
+                </button>
+              </div>
+            )}
             {view === 'overview' && (
               <Overview
                 state={state}
                 navigate={navigate}
-                openOrder={setOrderId}
+                openOrder={openOrder}
               />
             )}
             {view === 'devices' && (
@@ -197,16 +244,28 @@ export default function Admin() {
             {view === 'slots' && (
               <Slots
                 state={state}
-                initialDevice={initialDevice}
+                device={device}
+                selectDevice={selectDevice}
                 confirm={confirm}
-                openOrder={setOrderId}
+                openOrder={openOrder}
               />
             )}
             {view === 'orders' && (
-              <Orders state={state} openOrder={setOrderId} />
+              <Orders
+                state={state}
+                device={device}
+                selectDevice={selectDevice}
+                openOrder={openOrder}
+              />
             )}
             {view === 'temperature' && (
-              <Temperature state={state} confirm={confirm} />
+              <Temperature
+                state={state}
+                device={device}
+                selectDevice={selectDevice}
+                confirm={confirm}
+                showSlots={(id) => navigate('slots', id)}
+              />
             )}
             {view === 'analytics' && <Business state={state} />}
             {view === 'controls' && (
@@ -222,7 +281,7 @@ export default function Admin() {
       {order && !confirmation && (
         <OrderDetail
           order={order}
-          close={() => setOrderId(null)}
+          close={() => openOrder(null)}
           resolve={() =>
             confirm({
               title: '处理异常订单',
@@ -236,27 +295,27 @@ export default function Admin() {
       )}
       {confirmation && (
         <Modal
-          title={confirmation.title}
-          onClose={() => setConfirmation(null)}
+          title={confirmation.action.title}
+          onClose={() => setPending(null)}
           busy={busy}
         >
-          <p>{confirmation.description}</p>
-          {error && (
+          <p>{confirmation.action.description}</p>
+          {confirmation.error && (
             <div className="ad-alert" role="alert">
-              {error}
+              {confirmation.error}
             </div>
           )}
           <div className="ad-modal-actions">
             <button
               className="ad-btn"
               disabled={busy}
-              onClick={() => setConfirmation(null)}
+              onClick={() => setPending(null)}
             >
               取消
             </button>
             <button
               className={
-                'ad-btn ' + (confirmation.danger ? 'danger-solid' : 'primary')
+                'ad-btn ' + (confirmation.action.danger ? 'danger-solid' : 'primary')
               }
               disabled={busy}
               onClick={run}
@@ -267,7 +326,7 @@ export default function Admin() {
                   处理中
                 </>
               ) : (
-                confirmation.label
+                confirmation.action.label
               )}
             </button>
           </div>

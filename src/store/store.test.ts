@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HOUR } from './data'
 import {
   actions,
   analytics,
@@ -105,6 +106,73 @@ describe('共享冰箱模拟业务', () => {
     await expect(actions.reserve('A01-01', 1)).rejects.toThrow()
     await actions.restoreDevices()
     await expect(actions.reserve('A01-01', 1)).resolves.toHaveProperty('id')
+  })
+
+  it('模拟温度异常暂停两个温区的新预约，已存放订单可以取出，复检后可再预约', async () => {
+    await actions.clearOrders()
+    const order = await actions.reserve('A01-01', 2)
+    await actions.store(order.id)
+    await actions.setAnomaly('A01', true)
+
+    await expect(actions.reserve('A01-03', 1)).rejects.toThrow('模拟温度异常')
+    await expect(actions.reserve('A01-11', 1)).rejects.toThrow('模拟温度异常')
+    await expect(actions.reserve('A02-01', 1)).resolves.toHaveProperty('id')
+    await expect(actions.collect(order.id)).resolves.toBeUndefined()
+    await expect(actions.reserve('A01-01', 1)).rejects.toThrow('模拟温度异常')
+
+    await actions.setAnomaly('A01', false)
+    await expect(actions.reserve('A01-01', 1)).resolves.toHaveProperty('id')
+    await expect(actions.reserve('A01-20', 1)).rejects.toThrow('维护')
+  })
+
+  it('模拟读数只在记录的异常开始时间之后偏离目标', async () => {
+    const normal = getSnapshot().fridges[0]
+    await actions.setAnomaly(normal.id, true)
+    const fridge = JSON.parse(localStorage.getItem(STORAGE_KEY)!).fridges[0]
+    expect(fridge.anomalyStartedAt).toBeGreaterThan(0)
+    const samples = temperatures(fridge, fridge.anomalyStartedAt)
+    expect(samples.slice(0, -1)).toEqual(
+      temperatures(normal, fridge.anomalyStartedAt).slice(0, -1),
+    )
+    expect(samples.at(-1)).toMatchObject({ timestamp: fridge.anomalyStartedAt })
+    expect(samples.at(-1)!.chilled).toBeGreaterThan(6)
+    await actions.setAnomaly(normal.id, false)
+    expect(getSnapshot().fridges[0]).not.toHaveProperty('anomalyStartedAt')
+  })
+
+  it('已有的 v1 异常快照没有开始时间也能暂停预约并保留订单', async () => {
+    const order = await actions.reserve('A01-01', 1)
+    await actions.store(order.id)
+    const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
+    legacy.fridges[0].anomaly = true
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy))
+
+    expect(getSnapshot().fridges[0]).toMatchObject({ anomaly: true })
+    expect(getSnapshot().fridges[0]).not.toHaveProperty('anomalyStartedAt')
+    expect(getSnapshot().orders).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: order.id, status: 'stored' }),
+    ]))
+    await expect(actions.reserve('A01-03', 1)).rejects.toThrow('模拟温度异常')
+    await expect(actions.collect(order.id)).resolves.toBeUndefined()
+  })
+
+  it('较早的复检确认不能解除后来触发的模拟温度暂停', async () => {
+    const eventStart = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(eventStart)
+    try {
+      await actions.setAnomaly('A01', true)
+      await actions.setAnomaly('A01', false, { startedAt: eventStart })
+      clock.mockReturnValue(eventStart + HOUR)
+      await actions.setAnomaly('A01', true)
+
+      await expect(actions.setAnomaly('A01', false, { startedAt: eventStart }))
+        .rejects.toThrow('新的模拟温度异常')
+      await expect(actions.reserve('A01-01', 1)).rejects.toThrow('暂停新预约')
+      await actions.setAnomaly('A01', false, { startedAt: eventStart + HOUR })
+      await expect(actions.reserve('A01-01', 1)).resolves.toHaveProperty('id')
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   it('清空订单释放储物格，重置恢复历史和设备数据', async () => {

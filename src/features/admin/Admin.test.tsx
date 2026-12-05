@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import Admin from '../../pages/Admin'
 import { actions, getSnapshot, STORAGE_KEY } from '../../store'
 
@@ -15,8 +16,28 @@ beforeEach(async () => {
 })
 afterEach(cleanup)
 
+function LocationProbe() {
+  const navigate = useNavigate()
+  return (
+    <>
+      <span data-testid="admin-location">{useLocation().search}</span>
+      <button onClick={() => navigate(-1)}>测试后退</button>
+      <button onClick={() => navigate(1)}>测试前进</button>
+    </>
+  )
+}
+
+function renderAdmin(url = '/admin') {
+  return render(
+    <MemoryRouter initialEntries={[url]}>
+      <Admin />
+      <LocationProbe />
+    </MemoryRouter>,
+  )
+}
+
 test('clearing orders requires confirmation and updates the dashboard totals', async () => {
-  render(<Admin />)
+  renderAdmin()
   fireEvent.click(screen.getByRole('button', { name: '演示控制' }))
   fireEvent.click(screen.getByRole('button', { name: '清空演示订单' }))
   fireEvent.click(
@@ -40,7 +61,7 @@ test('download includes the current snapshot and resetting restores sample data'
   const reservation = await actions.reserve('A01-11', 3)
   await actions.setAnomaly('A01', true)
   const snapshot = getSnapshot()
-  render(<Admin />)
+  renderAdmin()
   fireEvent.click(screen.getByRole('button', { name: '演示控制' }))
 
   const objectUrl = 'blob:backup'
@@ -99,7 +120,7 @@ test('download includes the current snapshot and resetting restores sample data'
 })
 
 test('opening a device’s lockers selects its filter and exposes a keyboard-scrollable table', () => {
-  render(<Admin />)
+  renderAdmin()
   const navigation = within(screen.getByRole('navigation', { name: '后台导航' }))
   fireEvent.click(navigation.getByRole('button', { name: '设备管理' }))
   fireEvent.click(screen.getAllByRole('button', { name: '查看储物格' })[0])
@@ -111,7 +132,7 @@ test('opening a device’s lockers selects its filter and exposes a keyboard-scr
 })
 
 test('device and monitoring panels identify their readings as simulated temperatures', () => {
-  render(<Admin />)
+  renderAdmin()
   const navigation = within(screen.getByRole('navigation', { name: '后台导航' }))
   fireEvent.click(navigation.getByRole('button', { name: '设备管理' }))
   expect(screen.getAllByText('冷藏模拟温度')).toHaveLength(3)
@@ -120,5 +141,69 @@ test('device and monitoring panels identify their readings as simulated temperat
   fireEvent.click(navigation.getByRole('button', { name: '温度监控' }))
   expect(screen.getAllByText('冷藏模拟温度')).toHaveLength(3)
   expect(screen.getAllByText('冷冻模拟温度')).toHaveLength(3)
-  expect(screen.getByText(/设备设计目标.*4℃/)).toBeInTheDocument()
+  expect(screen.getByText(/^模拟温度由演示模型生成。设备设计目标.*4℃/)).toBeInTheDocument()
+})
+
+test('a shareable admin link restores the order view and selected device and opens that order', () => {
+  const order = getSnapshot().orders.find((item) => item.fridgeId === 'A02')!
+  renderAdmin(`/admin?view=orders&device=A02&order=${order.id}`)
+
+  expect(screen.getByRole('heading', { name: '订单管理' })).toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: '冰箱编号' })).toHaveValue('A02')
+  const details = screen.getByRole('dialog', { name: '模拟订单详情' })
+  expect(within(details).getByText(order.id)).toBeInTheDocument()
+
+  fireEvent.click(within(details).getByRole('button', { name: '完成' }))
+  expect(screen.getByTestId('admin-location')).toHaveTextContent('?view=orders&device=A02')
+  expect(screen.getByTestId('admin-location')).not.toHaveTextContent('order=')
+})
+
+test('going back and forward dismisses a stale admin confirmation', () => {
+  renderAdmin()
+  const navigation = within(screen.getByRole('navigation', { name: '后台导航' }))
+  fireEvent.click(navigation.getByRole('button', { name: '演示控制' }))
+  fireEvent.click(screen.getByRole('button', { name: '清空演示订单' }))
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: '测试后退' }))
+  expect(screen.getByRole('heading', { name: '运营总览' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: '测试前进' }))
+  expect(screen.getByRole('heading', { name: '演示控制' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('closing an in-app order detail leaves a single order-list history entry', () => {
+  renderAdmin()
+  const navigation = within(screen.getByRole('navigation', { name: '后台导航' }))
+  fireEvent.click(navigation.getByRole('button', { name: '订单管理' }))
+  const orders = within(screen.getByRole('region', { name: '模拟订单清单' }))
+  fireEvent.click(orders.getAllByRole('button', { name: '详情' })[0])
+  const details = screen.getByRole('dialog', { name: '模拟订单详情' })
+  fireEvent.click(within(details).getByRole('button', { name: '完成' }))
+
+  expect(screen.getByRole('heading', { name: '订单管理' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '测试后退' }))
+  expect(screen.getByRole('heading', { name: '运营总览' })).toBeInTheDocument()
+})
+
+test('temperature monitoring links to the affected lockers and allows confirmed recovery', async () => {
+  await actions.setAnomaly('A01', true)
+  renderAdmin('/admin?view=temperature&device=A01')
+
+  expect(screen.getByRole('img', { name: '冷藏模拟温度趋势' })).toBeInTheDocument()
+  expect(screen.getAllByText(/^异常开始 /)).toHaveLength(2)
+  expect(screen.getByText(/暂停新预约/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '查看受影响格口' }))
+  expect(screen.getByRole('combobox', { name: '冰箱编号' })).toHaveValue('A01')
+  expect(screen.getByTestId('admin-location')).toHaveTextContent('?view=slots&device=A01')
+
+  const navigation = within(screen.getByRole('navigation', { name: '后台导航' }))
+  fireEvent.click(navigation.getByRole('button', { name: '温度监控' }))
+  fireEvent.click(screen.getByRole('button', { name: '复检并恢复' }))
+  const confirmation = screen.getByRole('dialog', { name: '复检并恢复预约' })
+  fireEvent.click(within(confirmation).getByRole('button', { name: '确认复检恢复' }))
+  await waitFor(() => expect(getSnapshot().fridges[0].anomaly).toBe(false))
+  expect(screen.queryByRole('button', { name: '复检并恢复' })).toBeNull()
 })

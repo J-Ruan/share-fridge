@@ -1,10 +1,10 @@
-import { ArrowRight, Box, Clock3, Snowflake, Thermometer } from 'lucide-react'
+import { ArrowRight, Box, ChevronDown, Clock3, Snowflake, Thermometer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import BusinessSections from '../features/showcase/BusinessSections'
+import FridgeExplorer from '../features/showcase/FridgeExplorer'
 import MarketSections from '../features/showcase/MarketSections'
 import {
   FuturePlans,
-  ProductFacts,
   ProjectOverview,
   ServiceFlow,
 } from '../features/showcase/ServiceSections'
@@ -58,19 +58,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="home-hero-stage">
-            <figure className="home-product-photo">
-              <img
-                width="1400"
-                height="1050"
-                src={import.meta.env.BASE_URL + 'fridge.webp'}
-                alt="鲜存站白色共享冰箱概念图，配有二十个带编号的储物格"
-                fetchPriority="high"
-              />
-              <figcaption>共享冰箱概念图</figcaption>
-            </figure>
-            <ProductFacts />
-          </div>
+          <FridgeExplorer />
         </div>
       </section>
       <ProjectOverview />
@@ -91,13 +79,11 @@ export default function Home() {
             </article>
           ))}
         </div>
+        <ServiceFlow />
       </section>
-      <ServiceFlow />
-      <MarketSections />
-      <BusinessSections />
-      <FuturePlans />
       <section
         className="home-container showcase-section showcase-demo"
+        id="demo"
         aria-labelledby="demo-heading"
       >
         <div className="showcase-demo-panel">
@@ -115,6 +101,25 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <details className="home-materials" id="materials">
+        <summary className="home-container home-materials-summary" aria-labelledby="materials-label">
+          <span>
+            <strong id="materials-label">项目资料</strong>
+            <small>市场调研、商业模式、预算与运营规划</small>
+          </span>
+          <ChevronDown size={22} aria-hidden="true" />
+        </summary>
+        <nav className="home-container home-materials-links" aria-label="项目资料导航">
+          <Link to="/#market">市场调研</Link>
+          <Link to="/#business">商业模式</Link>
+          <Link to="/#budget">成本预算</Link>
+          <Link to="/#forecast">收益预测</Link>
+          <Link to="/#operations">运营规划</Link>
+        </nav>
+        <MarketSections />
+        <BusinessSections />
+        <FuturePlans />
+      </details>
       <footer className="home-container home-footer">
         <strong>鲜存站 · XianCunZhan</strong>
         <span>课程项目原型 · 设备与订单均为模拟数据</span>

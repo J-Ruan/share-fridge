@@ -57,6 +57,8 @@ test('the project page labels the campus demo, equipment targets and budget assu
       /设备设计目标/,
     ),
   ).toBeInTheDocument()
+  const navigation = within(screen.getByRole('navigation', { name: '项目导航' }))
+  fireEvent.click(navigation.getByRole('link', { name: '项目资料' }))
   expect(
     screen.getByRole('table', { name: /初始投资.*预算假设/ }),
   ).toBeInTheDocument()

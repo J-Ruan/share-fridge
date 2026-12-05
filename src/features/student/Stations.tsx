@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import {
   CAMPUS_DEMO_LABEL,
+  reservationBlockReason,
   slotCounts,
   statusLabels,
   temperatureTargets,
@@ -33,25 +34,63 @@ const slotIcons = {
   maintenance: Wrench,
 }
 
+function ZoneFilters({
+  filter,
+  setFilter,
+}: {
+  filter: TypeFilter
+  setFilter: (value: TypeFilter) => void
+}) {
+  return (
+    <div className="xc-toggle" role="group" aria-label="筛选存放类型">
+      {filters.map((type) => (
+        <button
+          key={type}
+          aria-pressed={filter === type}
+          onClick={() => setFilter(type)}
+        >
+          {type === 'all' ? '全部' : typeLabels[type]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function StationCards({
   fridges,
   slots,
+  filter,
+  setFilter,
   onSelect,
 }: {
   fridges: Fridge[]
   slots: Slot[]
+  filter: TypeFilter
+  setFilter: (value: TypeFilter) => void
   onSelect: (id: string) => void
 }) {
   return (
-    <section className="xc-section" aria-labelledby="xc-station-heading">
+    <section
+      id="xc-station-list"
+      className="xc-section"
+      aria-labelledby="xc-station-heading"
+      tabIndex={-1}
+    >
       <div className="xc-section-title">
         <h2 id="xc-station-heading">{CAMPUS_DEMO_LABEL}</h2>
+        <ZoneFilters filter={filter} setFilter={setFilter} />
       </div>
+      {filter !== 'all' && (
+        <p className="xc-site-prompt">选择点位，下方显示各点位的{typeLabels[filter]}格口余量。</p>
+      )}
       <div className="xc-stations">
         {fridges.map((fridge, i) => {
           const counts = slotCounts(
-            slots.filter((slot) => slot.fridgeId === fridge.id),
+            slots.filter((slot) => (
+              slot.fridgeId === fridge.id && (filter === 'all' || slot.type === filter)
+            )),
           )
+          const pauseReason = reservationBlockReason(fridge)
           const SiteIcon = i === 2 ? BookOpen : Building2
           return (
             <button
@@ -74,17 +113,13 @@ export function StationCards({
               <span className="xc-site-count">
                 <i
                   className={
-                    'xc-dot ' + (fridge.maintenance ? 'maintenance' : 'free')
+                    'xc-dot ' + (pauseReason ? 'maintenance' : 'free')
                   }
                 />
-                {fridge.maintenance ? (
-                  <b>整机维护中</b>
-                ) : (
-                  <b><em>{counts.free}</em> 格空闲</b>
-                )}
+                <b><em>{pauseReason ? 0 : counts.free}</em> 格可预约</b>
                 <span> / 共 {counts.total} 格</span>
               </span>
-              <span className="xc-capacity" aria-hidden="true">
+              <span className={pauseReason ? 'xc-capacity paused' : 'xc-capacity'} aria-hidden="true">
                 {statuses.map((s) => (
                   <span
                     key={s}
@@ -94,15 +129,13 @@ export function StationCards({
                 ))}
               </span>
               <span className="xc-mini-stats">
-                <span>
-                  使用中 <b>{counts.occupied}</b>
-                </span>
-                <span>
-                  预约中 <b>{counts.reserved}</b>
-                </span>
-                <span>
-                  维护中 <b>{counts.maintenance}</b>
-                </span>
+                {pauseReason ? <span>{pauseReason}</span> : (
+                  <>
+                    <span>使用中 <b>{counts.occupied}</b></span>
+                    <span>预约中 <b>{counts.reserved}</b></span>
+                    <span>维护中 <b>{counts.maintenance}</b></span>
+                  </>
+                )}
               </span>
             </button>
           )
@@ -131,6 +164,7 @@ export function StationGrid({
   onBook: (slot: Slot) => void
   onSite: (id: string) => void
 }) {
+  const pauseReason = reservationBlockReason(fridge)
   return (
     <section
       className="xc-grid-section ui-enter"
@@ -163,17 +197,7 @@ export function StationGrid({
       </div>
       <div className="xc-grid-board">
         <div className="xc-grid-tools">
-          <div className="xc-toggle" role="group" aria-label="筛选存放类型">
-            {filters.map((t) => (
-              <button
-                key={t}
-                aria-pressed={filter === t}
-                onClick={() => setFilter(t)}
-              >
-                {t === 'all' ? '全部' : typeLabels[t]}
-              </button>
-            ))}
-          </div>
+          <ZoneFilters filter={filter} setFilter={setFilter} />
           <div className="xc-legend">
             {statuses.map((s) => (
               <span key={s}>
@@ -183,9 +207,9 @@ export function StationGrid({
             ))}
           </div>
         </div>
-        {fridge.maintenance && (
+        {pauseReason && (
           <p className="xc-warning" role="status">
-            此点位正在模拟维护，暂时无法预约。
+            {pauseReason}已有存放订单仍可取件。
           </p>
         )}
         {types
@@ -209,31 +233,33 @@ export function StationGrid({
                     <p>设备设计目标 {temperatureTargets[t]}℃</p>
                   </div>
                   <span className="xc-zone-count">
-                    {group.filter((s) => s.status === 'free').length} /{' '}
-                    {group.length} 格空闲
+                    {pauseReason ? 0 : group.filter((s) => s.status === 'free').length} /{' '}
+                    {group.length} 格可预约
                   </span>
                 </div>
                 <div className="xc-slot-grid">
                   {group.map((s) => {
-                    const StatusIcon = slotIcons[s.status]
+                    const paused = Boolean(pauseReason && s.status === 'free')
+                    const status = paused ? '暂停预约' : statusLabels[s.status]
+                    const StatusIcon = paused ? Wrench : slotIcons[s.status]
                     return (
                       <button
                         key={s.id}
                         type="button"
-                        className={'xc-slot ' + s.status}
+                        className={'xc-slot ' + (paused ? 'maintenance' : s.status)}
                         onClick={() => onBook(s)}
-                        disabled={s.status !== 'free' || fridge.maintenance}
+                        disabled={Boolean(reservationBlockReason(fridge, s))}
                         aria-label={[
                           s.id,
                           typeLabels[t],
-                          statusLabels[s.status],
+                          status,
                         ].join(' ')}
                       >
                         <span>
                           <b>{String(s.number).padStart(2, '0')}</b>
                           <StatusIcon size={14} aria-hidden="true" />
                         </span>
-                        <small>{statusLabels[s.status]}</small>
+                        <small>{status}</small>
                       </button>
                     )
                   })}

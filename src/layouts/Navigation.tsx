@@ -4,30 +4,37 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 const sections = [
   ['首页', '/'],
   ['项目背景', '/#intro'],
-  ['核心服务', '/#service'],
-  ['市场调研', '/#market'],
-  ['商业模式', '/#business'],
-  ['运营规划', '/#operations'],
+  ['冰箱怎么工作', '/#product'],
+  ['亲自预约', '/#demo'],
+  ['项目资料', '/#materials'],
 ] as const
 
 function focusSection(section: HTMLElement) {
+  const disclosure = section.closest('details')
+  if (disclosure) disclosure.open = true
+  if (disclosure === section) {
+    const summary = disclosure.querySelector('summary')
+    summary?.focus({ preventScroll: true })
+    section.scrollIntoView?.()
+    return
+  }
   section.tabIndex = -1
   section.focus({ preventScroll: true })
-  section.scrollIntoView()
+  section.scrollIntoView?.()
 }
 
 export default function Navigation() {
-  const location = useLocation()
+  const { pathname, hash } = useLocation()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     setOpen(false)
-    const id = location.hash.slice(1)
-    if (!id) {
+    if (pathname !== '/' || !hash) {
       window.scrollTo(0, 0)
       return
     }
+    const id = hash.slice(1)
     const target = document.getElementById(id)
     if (target) focusSection(target)
     else {
@@ -41,7 +48,7 @@ export default function Navigation() {
       observer.observe(document.body, { childList: true, subtree: true })
       return () => observer.disconnect()
     }
-  }, [location])
+  }, [pathname, hash])
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 12)
     update()
@@ -61,17 +68,23 @@ export default function Navigation() {
   }, [open])
   const links = sections.map(([label, url]) => (
     <Link
-      className={location.pathname + location.hash === url ? 'nav-current' : ''}
+      className={pathname + hash === url ? 'nav-current' : ''}
       key={url}
       aria-current={
-        location.pathname + location.hash === url
+        pathname + hash === url
           ? url === '/'
             ? 'page'
             : 'location'
           : undefined
       }
       to={url}
-      onClick={() => setOpen(false)}
+      onClick={() => {
+        setOpen(false)
+        if (hash && pathname + hash === url) {
+          const target = document.getElementById(hash.slice(1))
+          if (target) focusSection(target)
+        }
+      }}
     >
       {label}
     </Link>
@@ -98,7 +111,7 @@ export default function Navigation() {
           <Link
             className="nav-student"
             aria-current={
-              location.pathname === '/experience' ? 'page' : undefined
+              pathname === '/experience' ? 'page' : undefined
             }
             to="/experience"
           >
@@ -106,7 +119,7 @@ export default function Navigation() {
           </Link>
           <Link
             className="nav-admin"
-            aria-current={location.pathname === '/admin' ? 'page' : undefined}
+            aria-current={pathname === '/admin' ? 'page' : undefined}
             to="/admin"
           >
             管理后台
@@ -133,15 +146,17 @@ export default function Navigation() {
           {links}
           <Link
             aria-current={
-              location.pathname === '/experience' ? 'page' : undefined
+              pathname === '/experience' ? 'page' : undefined
             }
             to="/experience"
+            onClick={() => setOpen(false)}
           >
             学生端体验
           </Link>
           <Link
-            aria-current={location.pathname === '/admin' ? 'page' : undefined}
+            aria-current={pathname === '/admin' ? 'page' : undefined}
             to="/admin"
+            onClick={() => setOpen(false)}
           >
             管理后台
           </Link>

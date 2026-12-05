@@ -7,7 +7,7 @@ import {
   Snowflake,
   Thermometer,
 } from 'lucide-react'
-import { actions, price, typeLabels } from '../../store'
+import { actions, price, reservationBlockReason, typeLabels } from '../../store'
 import type { DemoState, StorageType } from '../../store/types'
 import {
   actionTitles,
@@ -50,6 +50,7 @@ export default function BookingDialog({
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
   const [error, setError] = useState('')
+  const [changedSlot, setChangedSlot] = useState('')
   const order =
     action === 'reserve' ? null : state.orders.find((o) => o.id === id)
   const slot = state.slots.find((s) => s.id === (order?.slotId ?? slotId))
@@ -58,25 +59,34 @@ export default function BookingDialog({
   const hours = Number(hoursInput)
   const valid = Number.isInteger(hours) && hours > 0 && hours <= limit
   const unavailable =
-    action === 'reserve' && (slot?.status !== 'free' || fridge?.maintenance)
+    action === 'reserve' && fridge && slot ? reservationBlockReason(fridge, slot) : null
   const statusChanged =
     !!order &&
     (action === 'store' || action === 'cancel'
       ? order.status !== 'pending'
       : (action === 'collect' || action === 'extend') &&
         order.status !== 'stored')
-  function pickType(type: StorageType) {
-    const next = state.slots.find(
-      (s) =>
-        s.fridgeId === fridge?.id && s.type === type && s.status === 'free',
+  const isDuration = action === 'reserve' || action === 'extend'
+  function findAvailableSlot(type: StorageType) {
+    if (!fridge) return undefined
+    return state.slots.find(
+      (s) => s.fridgeId === fridge.id && s.type === type && !reservationBlockReason(fridge, s),
     )
-    if (next && type !== slot?.type) {
+  }
+  function pickType(type: StorageType) {
+    if (type === slot?.type && !unavailable) return
+    const next = findAvailableSlot(type)
+    if (next) {
       setSlotId(next.id)
+      setChangedSlot(`已改选 ${next.id} ${typeLabels[type]}格，请核对。`)
       setError('')
     }
   }
   async function confirm() {
-    if (lock.current || action === 'details' || !slot) return
+    if (
+      lock.current || action === 'details' || !slot || unavailable ||
+      statusChanged || (isDuration && !valid)
+    ) return
     lock.current = true
     setBusy(true)
     setError('')
@@ -92,7 +102,6 @@ export default function BookingDialog({
       setBusy(false)
     }
   }
-  const isDuration = action === 'reserve' || action === 'extend'
   const contentMissing = !slot || !fridge || (action !== 'reserve' && !order)
   return (
     <StudentDialog
@@ -133,15 +142,7 @@ export default function BookingDialog({
                     type="button"
                     className={t}
                     aria-pressed={t === slot.type}
-                    disabled={
-                      busy ||
-                      !state.slots.some(
-                        (s) =>
-                          s.fridgeId === fridge.id &&
-                          s.type === t &&
-                          s.status === 'free',
-                      )
-                    }
+                    disabled={busy || !findAvailableSlot(t)}
                     onClick={() => pickType(t)}
                   >
                     {t === 'chilled' ? (
@@ -153,7 +154,9 @@ export default function BookingDialog({
                   </button>
                 ))}
               </div>
-              <small>切换温区时，将选择该温区的首个空闲格。</small>
+              <small role="status" aria-atomic="true">
+                {changedSlot || '切换温区时，将选择该温区的首个可预约格口。'}
+              </small>
             </fieldset>
           )}
           {isDuration && (
@@ -161,6 +164,20 @@ export default function BookingDialog({
               <label htmlFor="xc-hours">
                 {action === 'reserve' ? '预计存放时长' : '延长时长'}
               </label>
+              <div className="xc-duration-choices" role="group" aria-label="快捷时长">
+                {[1, 2, 4].map((preset) => (
+                  <button
+                    className="xc-secondary"
+                    key={preset}
+                    type="button"
+                    aria-pressed={hours === preset}
+                    disabled={busy || preset > limit}
+                    onClick={() => setHoursInput(String(preset))}
+                  >
+                    {preset} 小时
+                  </button>
+                ))}
+              </div>
               <div className="xc-duration-row">
                 <span id="xc-hours-range">
                   {limit > 0 ? '1–' + limit + ' 小时' : '已达 24 小时上限'}
@@ -202,32 +219,20 @@ export default function BookingDialog({
                   </button>
                 </div>
               </div>
-              {!valid && (
+              {!valid && limit > 0 && (
                 <small className="xc-input-error" id="xc-hours-error">
                   请输入 1 至 {Math.max(1, limit)} 之间的整数小时。
                 </small>
               )}
-              <div className="xc-estimate">
-                <div>
-                  <strong>
-                    {action === 'reserve' ? '预计费用' : '延长后总费用'}
-                  </strong>
-                  <small>
-                    {typeLabels[slot.type]} {price(slot.type, 1)} 元 / 小时
-                  </small>
+              {action === 'extend' && order && (
+                <div className="xc-estimate">
+                  <div>
+                    <strong>延长后总费用</strong>
+                    <small>{typeLabels[slot.type]} {price(slot.type, 1)} 元 / 小时</small>
+                  </div>
+                  <b aria-live="polite">{valid ? money(price(slot.type, hours + order.hours)) : '—'}</b>
                 </div>
-                <b aria-live="polite">
-                  {valid
-                    ? money(
-                        price(
-                          slot.type,
-                          hours +
-                            (action === 'extend' && order ? order.hours : 0),
-                        ),
-                      )
-                    : '—'}
-                </b>
-              </div>
+              )}
               {action === 'extend' && order && valid && (
                 <p className="xc-hint">
                   新的预计结束时间 {timeLabel(order.endsAt + hours * 3600000)}
@@ -254,7 +259,7 @@ export default function BookingDialog({
           )}
           {unavailable && (
             <p className="xc-warning" role="alert">
-              该储物格当前无法预约，请重新选择。
+              {unavailable}
             </p>
           )}
           {statusChanged && (
@@ -268,13 +273,22 @@ export default function BookingDialog({
             </p>
           )}
           {action !== 'details' && (
-            <div className="xc-dialog-footer">
+            <div className={'xc-dialog-footer' + (action === 'reserve' ? ' xc-reservation-footer' : '')}>
+              {action === 'reserve' && (
+                <div className="xc-estimate" role="group" aria-label="预约确认信息">
+                  <div>
+                    <strong>{fridge.location} · {slot.id} · {typeLabels[slot.type]}</strong>
+                    <small>{valid ? hours + ' 小时' : '请选择有效时长'} · 模拟费用</small>
+                  </div>
+                  <b aria-live="polite">{valid ? money(price(slot.type, hours)) : '—'}</b>
+                </div>
+              )}
               <small>仅用于产品演示，无需支付。</small>
               <button
                 className="xc-primary"
                 onClick={confirm}
                 disabled={
-                  busy || unavailable || statusChanged || (isDuration && !valid)
+                  busy || Boolean(unavailable) || statusChanged || (isDuration && !valid)
                 }
               >
                 {busy ? (

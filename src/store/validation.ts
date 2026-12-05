@@ -77,7 +77,9 @@ export function isDemoState(value: unknown): value is DemoState {
         (s) => s.id === item.id && s.location === item.location,
       ) ||
       typeof item.maintenance !== 'boolean' ||
-      typeof item.anomaly !== 'boolean'
+      typeof item.anomaly !== 'boolean' ||
+      (item.anomalyStartedAt !== undefined &&
+        (!item.anomaly || !timestamp(item.anomalyStartedAt)))
     )
       return false
     devices.set(item.id, item.maintenance)
