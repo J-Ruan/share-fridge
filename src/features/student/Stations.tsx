@@ -14,6 +14,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import {
+  CAMPUS_DEMO_LABEL,
   slotCounts,
   statusLabels,
   temperatureTargets,
@@ -44,7 +45,7 @@ export function StationCards({
   return (
     <section className="xc-section" aria-labelledby="xc-station-heading">
       <div className="xc-section-title">
-        <h2 id="xc-station-heading">校园服务点位</h2>
+        <h2 id="xc-station-heading">{CAMPUS_DEMO_LABEL}</h2>
       </div>
       <div className="xc-stations">
         {fridges.map((fridge, i) => {
@@ -136,12 +137,12 @@ export function StationGrid({
       aria-labelledby="xc-grid-heading"
     >
       <button onClick={onBack} className="xc-back">
-        <ArrowLeft size={16} /> 返回校园点位
+        <ArrowLeft size={16} /> 返回{CAMPUS_DEMO_LABEL}
       </button>
       <div className="xc-detail-heading">
         <div>
           <div className="xc-context">
-            <MapPin size={15} /> 星河大学 <span> / </span> {fridge.id}
+            <MapPin size={15} /> {CAMPUS_DEMO_LABEL} <span> / </span> {fridge.id}
           </div>
           <h1 id="xc-grid-heading">{fridge.location}</h1>
           <p>选择空闲储物格，预约本次存放。</p>
@@ -205,7 +206,7 @@ export function StationGrid({
                   </span>
                   <div>
                     <h3>{typeLabels[t]}区</h3>
-                    <p>目标 {temperatureTargets[t]}℃ · 模拟设置</p>
+                    <p>设备设计目标 {temperatureTargets[t]}℃</p>
                   </div>
                   <span className="xc-zone-count">
                     {group.filter((s) => s.status === 'free').length} /{' '}

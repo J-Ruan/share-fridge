@@ -31,7 +31,7 @@ test('clearing orders requires confirmation and updates the dashboard totals', a
   )
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   fireEvent.click(screen.getByRole('button', { name: '运营总览' }))
-  expect(screen.getByLabelText('当前订单数').textContent).toContain('0')
+  expect(screen.getByLabelText('当前模拟订单数').textContent).toContain('0')
   expect(screen.getByText('暂无订单')).toBeTruthy()
 })
 
@@ -108,4 +108,17 @@ test('opening a device’s lockers selects its filter and exposes a keyboard-scr
   const table = screen.getByRole('region', { name: '储物格清单' })
   expect(table).toHaveAttribute('tabindex', '0')
   expect(within(table).getByRole('table')).toBeInTheDocument()
+})
+
+test('device and monitoring panels identify their readings as simulated temperatures', () => {
+  render(<Admin />)
+  const navigation = within(screen.getByRole('navigation', { name: '后台导航' }))
+  fireEvent.click(navigation.getByRole('button', { name: '设备管理' }))
+  expect(screen.getAllByText('冷藏模拟温度')).toHaveLength(3)
+  expect(screen.getAllByText('冷冻模拟温度')).toHaveLength(3)
+
+  fireEvent.click(navigation.getByRole('button', { name: '温度监控' }))
+  expect(screen.getAllByText('冷藏模拟温度')).toHaveLength(3)
+  expect(screen.getAllByText('冷冻模拟温度')).toHaveLength(3)
+  expect(screen.getByText(/设备设计目标.*4℃/)).toBeInTheDocument()
 })

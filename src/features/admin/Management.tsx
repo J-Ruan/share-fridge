@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import {
   actions,
+  CAMPUS_DEMO_LABEL,
   orderLabels,
   slotCounts,
   statusLabels,
@@ -124,7 +125,7 @@ export function Devices({
                   'ad-live ' + (f.maintenance || f.anomaly ? 'warn' : '')
                 }
               >
-                {f.maintenance ? '维护中' : f.anomaly ? '温度异常' : '正常运行'}
+                {f.maintenance ? '维护中' : f.anomaly ? '模拟温度异常' : '正常运行'}
               </span>
             }
           >
@@ -136,20 +137,20 @@ export function Devices({
                 <strong>共享冰箱 {f.id}</strong>
                 <small>
                   <MapPin size={12} />
-                  星河大学 · {f.location}
+                  {CAMPUS_DEMO_LABEL}
                 </small>
               </div>
             </div>
             <div className="ad-temp-pair">
               <div>
                 <span>
-                  <Thermometer size={15} /> 冷藏
+                  <Thermometer size={15} /> 冷藏模拟温度
                 </span>
                 <strong>{current.chilled}℃</strong>
               </div>
               <div>
                 <span>
-                  <Snowflake size={15} /> 冷冻
+                  <Snowflake size={15} /> 冷冻模拟温度
                 </span>
                 <strong>{current.frozen}℃</strong>
               </div>
@@ -381,7 +382,7 @@ export function Orders({
     page = Math.min(p, Math.max(1, Math.ceil(selected.length / size)))
   return (
     <Panel
-      title="订单清单"
+      title="模拟订单清单"
       aside={<span className="ad-meta">共 {state.orders.length} 笔</span>}
     >
       <div className="ad-filters">
@@ -405,7 +406,7 @@ export function Orders({
         />
       </div>
       {selected.length ? (
-        <TableScroll label="订单清单">
+        <TableScroll label="模拟订单清单">
           <table>
             <thead>
               <tr>
@@ -477,7 +478,7 @@ export function OrderDetail({
   if (o.storedAt) fields.push(['确认存放', time(o.storedAt)])
   if (o.completedAt) fields.push(['完成时间', time(o.completedAt)])
   return (
-    <Modal title="订单详情" onClose={close}>
+    <Modal title="模拟订单详情" onClose={close}>
       <strong className="ad-detail-id">{o.id}</strong>
       <dl className="ad-detail">
         {fields.map(([label, value]) => (
@@ -516,9 +517,9 @@ export function Temperature({
     <>
       <p className="ad-note">
         <Thermometer size={16} />
-        模拟温度由演示模型生成。冷藏目标 {
+        模拟温度由演示模型生成。设备设计目标：冷藏 {
           temperatureTargets.chilled
-        }℃，冷冻目标 {temperatureTargets.frozen}℃。
+        }℃，冷冻 {temperatureTargets.frozen}℃。
       </p>
       <div className="ad-temp-list">
         {state.fridges.map((f) => {
@@ -538,7 +539,7 @@ export function Temperature({
               <div className="ad-temp-pair">
                 <div>
                   <span>
-                    <Thermometer size={15} /> 冷藏
+                    <Thermometer size={15} /> 冷藏模拟温度
                   </span>
                   <strong className="ad-value" key={latest.chilled}>
                     {latest.chilled}℃
@@ -546,7 +547,7 @@ export function Temperature({
                 </div>
                 <div>
                   <span>
-                    <Snowflake size={15} /> 冷冻
+                    <Snowflake size={15} /> 冷冻模拟温度
                   </span>
                   <strong className="ad-value" key={latest.frozen}>
                     {latest.frozen}℃
@@ -566,7 +567,7 @@ export function Temperature({
                     confirm({
                       title: f.anomaly ? '恢复正常温度' : '演示温度异常',
                       description:
-                        '更新 ' + f.id + ' 的模拟温度曲线与设备异常提示。',
+                        '更新 ' + f.id + ' 的模拟温度读数与设备异常提示。',
                       label: '确认模拟',
                       perform: () => actions.setAnomaly(f.id, !f.anomaly),
                       success: '模拟温度已更新',

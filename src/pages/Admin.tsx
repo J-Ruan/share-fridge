@@ -17,7 +17,7 @@ import {
   Settings2,
   X,
 } from 'lucide-react'
-import { actions, useFridgeStore } from '../store'
+import { actions, CAMPUS_DEMO_LABEL, useFridgeStore } from '../store'
 import { Business, Overview } from '../features/admin/Reports'
 import {
   Devices,
@@ -151,9 +151,9 @@ export default function Admin() {
           <div className="ad-side-bottom">
             <div>
               <Building2 size={16} />
-              <strong>星河大学</strong>
+              <strong>{CAMPUS_DEMO_LABEL}</strong>
             </div>
-            <span>虚拟校园 · 演示环境</span>
+            <span>演示环境</span>
           </div>
         </aside>
         <main className="ad-main">
@@ -177,7 +177,7 @@ export default function Admin() {
           </div>
           <div className="ad-mobile-campus">
             <MapPin size={13} />
-            星河大学 · 虚拟校园
+            {CAMPUS_DEMO_LABEL}
           </div>
           <div key={view} className="ad-content ui-enter">
             {view === 'overview' && (

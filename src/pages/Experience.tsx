@@ -9,7 +9,13 @@ import {
   Thermometer,
   X,
 } from 'lucide-react'
-import { price, slotCounts, STUDENT_ID, useFridgeStore } from '../store'
+import {
+  CAMPUS_DEMO_LABEL,
+  price,
+  slotCounts,
+  STUDENT_ID,
+  useFridgeStore,
+} from '../store'
 import type { StorageType } from '../store/types'
 import CampusMap from '../features/student/CampusMap'
 import {
@@ -79,7 +85,7 @@ export default function Experience() {
               <div className="xc-hero-copy">
                 <div className="xc-page-top">
                   <span className="xc-hero-campus">
-                    <MapPin size={15} /> 星河大学
+                    <MapPin size={15} /> {CAMPUS_DEMO_LABEL}
                   </span>
                   <span className="xc-simulation">模拟服务</span>
                 </div>

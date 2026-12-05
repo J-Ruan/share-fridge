@@ -10,7 +10,7 @@ import {
   Snowflake,
   Thermometer,
 } from 'lucide-react'
-import { analytics, slotCounts } from '../../store'
+import { analytics, CAMPUS_DEMO_LABEL, slotCounts } from '../../store'
 import type { DemoState } from '../../store'
 import { Empty, money, Panel, Status, TableScroll, time } from './ui'
 import type { View } from './ui'
@@ -27,7 +27,7 @@ function DailyChart({ data }: { data: ReturnType<typeof analytics>['daily'] }) {
               min={0}
               max={max}
               value={day.orders}
-              aria-label={day.label + ' 订单量'}
+              aria-label={day.label + ' 模拟订单量'}
             />
             <div
               className="ad-daily-fill"
@@ -154,7 +154,7 @@ export function Overview({
           featured
         />
         <Metric
-          label="当前订单数"
+          label="当前模拟订单数"
           value={a.activeOrders}
           unit="笔"
           icon={ClipboardList}
@@ -169,7 +169,7 @@ export function Overview({
       </div>
       <div className="ad-split">
         <Panel
-          title="每日订单趋势"
+          title="每日模拟订单趋势"
           aside={<span className="ad-meta">最近 {a.daily.length} 天</span>}
         >
           <DailyChart data={a.daily} />
@@ -177,7 +177,7 @@ export function Overview({
         <Utilization state={state} />
       </div>
       <Panel
-        title="服务点位"
+        title={CAMPUS_DEMO_LABEL}
         aside={
           <button className="ad-link" onClick={() => navigate('devices')}>
             设备管理 <ArrowRight size={14} />
@@ -205,7 +205,7 @@ export function Overview({
                       'ad-live ' + (f.maintenance || f.anomaly ? 'warn' : '')
                     }
                   >
-                    {f.maintenance ? '维护中' : f.anomaly ? '温度异常' : '正常'}
+                    {f.maintenance ? '维护中' : f.anomaly ? '模拟温度异常' : '正常'}
                   </span>
                 </div>
                 <div className="ad-site-meter">
@@ -221,12 +221,12 @@ export function Overview({
         </div>
         <div className="ad-panel-summary">
           <MapPin size={14} />
-          星河大学<span>·</span>冰箱总数 {a.devices} 台<span>·</span>储物格总数{' '}
+          冰箱总数 {a.devices} 台<span>·</span>储物格总数{' '}
           {a.total} 格
         </div>
       </Panel>
       <Panel
-        title="最近订单"
+        title="最近模拟订单"
         aside={
           <button className="ad-link" onClick={() => navigate('orders')}>
             全部订单 <ArrowRight size={14} />
@@ -234,7 +234,7 @@ export function Overview({
         }
       >
         {orders.length ? (
-          <TableScroll label="最近订单">
+          <TableScroll label="最近模拟订单">
             <table>
               <thead>
                 <tr>
@@ -298,17 +298,17 @@ export function Business({ state }: { state: DemoState }) {
           icon={CircleDollarSign}
         />
         <Metric
-          label="当前订单数"
+          label="当前模拟订单数"
           value={a.activeOrders}
           unit="笔"
           icon={ClipboardList}
         />
       </div>
       <div className="ad-split">
-        <Panel title="每日订单趋势">
+        <Panel title="每日模拟订单趋势">
           <DailyChart data={a.daily} />
         </Panel>
-        <Panel title="冷藏与冷冻需求">
+        <Panel title="冷藏与冷冻需求（模拟订单）">
           <div className="ad-bars">
             {a.demand.map((d, index) => (
               <div key={d.label}>
@@ -327,7 +327,7 @@ export function Business({ state }: { state: DemoState }) {
                   min={0}
                   max={Math.max(1, demandTotal)}
                   value={d.value}
-                  aria-label={d.label + '订单量'}
+                  aria-label={d.label + '模拟订单量'}
                 />
               </div>
             ))}

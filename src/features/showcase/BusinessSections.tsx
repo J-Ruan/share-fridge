@@ -46,7 +46,7 @@ function BudgetTable({
   return (
     <div className="showcase-table-wrap">
       <table className="showcase-table">
-        <caption>{title}</caption>
+        <caption>{title} · 预算假设</caption>
         <thead>
           <tr>
             <th scope="col">项目</th>
@@ -138,7 +138,7 @@ export default function BusinessSections() {
       <section className="showcase-section" aria-labelledby="budget-heading">
         <header className="showcase-heading">
           <h2 id="budget-heading">成本预算</h2>
-          <p>以下均为方案测算假设，非实际采购报价。</p>
+          <p>预算假设仅用于方案测算，实际采购以询价为准。</p>
         </header>
         <div className="showcase-pair">
           <BudgetTable

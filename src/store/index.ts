@@ -14,7 +14,7 @@ export {
   temperatures,
   temperatureTargets,
 } from './analytics'
-export { campusSites, createDemoData, STUDENT_ID } from './data'
+export { CAMPUS_DEMO_LABEL, campusSites, createDemoData, STUDENT_ID } from './data'
 export {
   exportBackup,
   getSnapshot,

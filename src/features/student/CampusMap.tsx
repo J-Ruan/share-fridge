@@ -1,4 +1,5 @@
 import { Map } from 'lucide-react'
+import { CAMPUS_DEMO_LABEL } from '../../store/data'
 
 const buildings = [
   [42, 96, 50, 25, 21],
@@ -61,14 +62,14 @@ export default function CampusMap({
     <figure className="xc-campus-map">
       <figcaption>
         <span>
-          <Map size={15} aria-hidden="true" /> 校园点位图
+          <Map size={15} aria-hidden="true" /> {CAMPUS_DEMO_LABEL}
         </span>
         <span>示意图</span>
       </figcaption>
       <svg
         viewBox="0 0 480 240"
         role="group"
-        aria-label="星河大学服务点位示意图"
+        aria-label={`${CAMPUS_DEMO_LABEL}示意图`}
       >
         <defs>
           <pattern

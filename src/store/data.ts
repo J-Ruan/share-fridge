@@ -3,6 +3,7 @@ import type { DemoState, Order, Slot } from './types'
 
 export const STUDENT_ID = '星河体验生'
 export const HOUR = 3_600_000
+export const CAMPUS_DEMO_LABEL = '校园演示点位'
 export const campusSites = [
   { id: 'A01', location: '东区宿舍' },
   { id: 'A02', location: '西区宿舍' },

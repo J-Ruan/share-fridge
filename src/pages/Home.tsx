@@ -8,6 +8,7 @@ import {
   ProjectOverview,
   ServiceFlow,
 } from '../features/showcase/ServiceSections'
+import { CAMPUS_DEMO_LABEL } from '../store/data'
 import '../styles/home.css'
 import '../features/showcase/showcase.css'
 
@@ -25,7 +26,7 @@ const services = [
   {
     icon: Box,
     title: '独立储物格',
-    text: '在星河大学的三个模拟点位查看空闲格口。',
+    text: `在${CAMPUS_DEMO_LABEL}查看各温区的空闲格口。`,
   },
   {
     icon: Clock3,
@@ -40,7 +41,7 @@ export default function Home() {
       <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-container home-hero-layout">
           <div className="home-hero-copy">
-            <span className="home-badge">星河大学 · 虚拟校园演示</span>
+            <span className="home-badge">{CAMPUS_DEMO_LABEL}</span>
             <h1 id="home-heading">
               <span>让每一份新鲜，</span>{' '}
               <span>都有妥善的归处。</span>

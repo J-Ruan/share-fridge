@@ -14,7 +14,7 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react'
-import { campusSites } from '../../store/data'
+import { CAMPUS_DEMO_LABEL, campusSites } from '../../store/data'
 import { temperatureTargets } from '../../store/analytics'
 
 const problems = [
@@ -109,19 +109,19 @@ export function ProductFacts() {
   return (
     <dl className="home-product-facts ui-glass" aria-label="共享冰箱设计规格">
       <div>
-        <dt>模拟服务点位</dt>
+        <dt>{CAMPUS_DEMO_LABEL}</dt>
         <dd>
           {campusSites.length} <small>处</small>
         </dd>
       </div>
       <div>
-        <dt>每台独立格口</dt>
+        <dt>每台设计格口</dt>
         <dd>
           {zones.length * slotsPerZone} <small>格</small>
         </dd>
       </div>
       <div>
-        <dt>双温区目标</dt>
+        <dt>设备设计目标</dt>
         <dd>
           {temperatureTargets.chilled}<small>°C</small> /{' '}
           {temperatureTargets.frozen}<small>°C</small>
@@ -165,7 +165,7 @@ export function ProjectOverview() {
             在宿舍和教学区附近集中布置共享冰箱。学生按需预约独立格口，用完即释放，场地方与运营人员共同协调供电和维护。
           </p>
         </header>
-        <ul className="showcase-sites" aria-label="星河大学的模拟服务点位">
+        <ul className="showcase-sites" aria-label={CAMPUS_DEMO_LABEL}>
           {campusSites.map(({ id, location }) => (
             <li key={id}>
               <MapPin size={18} aria-hidden="true" />
@@ -174,7 +174,7 @@ export function ProjectOverview() {
             </li>
           ))}
         </ul>
-        <p className="showcase-note">星河大学与上列点位为模拟设定。</p>
+        <p className="showcase-note">以上为校园演示点位，仅用于体验预约流程。</p>
       </section>
       <section
         className="showcase-section showcase-product-section"
@@ -190,7 +190,7 @@ export function ProjectOverview() {
           <figcaption>
             <strong>双温区结构示意</strong>
             <span>
-              {zones.length * slotsPerZone} 个独立格口 / 台 · 设计目标温度
+              设备设计目标 · 每台 {zones.length * slotsPerZone} 个独立格口
             </span>
           </figcaption>
           {zones.map(({ label, temperature, icon: Icon }, zone) => (

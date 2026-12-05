@@ -86,7 +86,10 @@ export function Orders({
       tabIndex={-1}
     >
       <div className="xc-section-title">
-        <h2 id="xc-order-heading">我的订单</h2>
+        <div>
+          <h2 id="xc-order-heading">我的订单</h2>
+          <span className="xc-simulation">模拟订单</span>
+        </div>
         <div className="xc-toggle" role="group" aria-label="订单筛选">
           <button aria-pressed={!history} onClick={() => setHistory(false)}>
             当前订单 <b>{active.length}</b>

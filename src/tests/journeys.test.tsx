@@ -14,7 +14,11 @@ import { actions, getSnapshot, STORAGE_KEY } from '../store'
 beforeAll(async () => {
   // Production preview covers lazy loading. Warm the modules before
   // timing the integration assertions inside the test worker.
-  await Promise.all([import('../pages/Experience'), import('../pages/Admin')])
+  await Promise.all([
+    import('../pages/Home'),
+    import('../pages/Experience'),
+    import('../pages/Admin'),
+  ])
 })
 
 beforeEach(async () => {
@@ -38,10 +42,35 @@ async function openEastDorm() {
   )
 }
 
+test('the project page labels the campus demo, equipment targets and budget assumptions', async () => {
+  await act(async () =>
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    ),
+  )
+
+  expect(screen.getByRole('list', { name: '校园演示点位' })).toBeInTheDocument()
+  expect(
+    within(screen.getByRole('region', { name: '产品设计' })).getByText(
+      /设备设计目标/,
+    ),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole('table', { name: /初始投资.*预算假设/ }),
+  ).toBeInTheDocument()
+  expect(screen.queryByText(/星河大学/)).not.toBeInTheDocument()
+})
+
 test('a student reservation appears in the admin order list after changing routes', async () => {
   await actions.clearOrders()
   await openStudentPage()
+  expect(screen.getByRole('heading', { name: '校园演示点位' })).toBeInTheDocument()
+  const studentOrders = within(screen.getByRole('region', { name: '我的订单' }))
+  expect(studentOrders.getByText('模拟订单')).toBeInTheDocument()
   await openEastDorm()
+  expect(screen.getByText('设备设计目标 4℃')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'A01-01 冷藏 空闲' }))
   const form = within(screen.getByRole('dialog'))
   fireEvent.change(form.getByRole('spinbutton', { name: '预计存放时长' }), {
@@ -55,7 +84,8 @@ test('a student reservation appears in the admin order list after changing route
     fireEvent.click(screen.getByRole('link', { name: '管理后台' }))
   })
   fireEvent.click(await screen.findByRole('button', { name: '订单管理' }))
-  const order = within(await screen.findByRole('row', { name: new RegExp(id) }))
+  const orderList = within(screen.getByRole('region', { name: '模拟订单清单' }))
+  const order = within(await orderList.findByRole('row', { name: new RegExp(id) }))
   expect(order.getByText('待存放')).toBeInTheDocument()
   expect(order.getByText('A01-01')).toBeInTheDocument()
   expect(order.getByText(/3\.00/)).toBeInTheDocument()
