@@ -1,9 +1,6 @@
 .ad-app {
   min-height: calc(100svh - var(--header-offset));
-  background:
-    radial-gradient(ellipse at 7% 0%, #dceee6 0%, transparent 42%),
-    radial-gradient(ellipse at 97% 0%, #e3eff5 0%, transparent 40%),
-    #f5f8f7;
+  background: linear-gradient(150deg, #e2efe8, #e3eef4 240px, #f5f8f7 570px);
 }
 .ad-shell {
   width: min(100% - 52px, 1440px);
@@ -24,6 +21,7 @@
 }
 .ad-sidebar,
 .ad-toolbar {
+  --glass-fill: rgb(240 249 246 / 58%);
   min-width: 0;
   border-radius: var(--radius);
 }
@@ -88,7 +86,6 @@
   gap: 4px;
 }
 .ad-sidebar nav button {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -114,14 +111,6 @@
   background: #e2efe7;
   border-color: #d5e6da;
   font-weight: 700;
-}
-.ad-sidebar nav button.active::before {
-  position: absolute;
-  inset: 10px auto 10px 0;
-  width: 2px;
-  border-radius: 3px;
-  background: var(--accent);
-  content: '';
 }
 .ad-sidebar nav .ad-last-nav {
   margin-top: 8px;

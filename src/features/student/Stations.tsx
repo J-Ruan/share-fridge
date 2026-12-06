@@ -42,7 +42,7 @@ function ZoneFilters({
   setFilter: (value: TypeFilter) => void
 }) {
   return (
-    <div className="xc-toggle" role="group" aria-label="筛选存放类型">
+    <div className="xc-toggle ui-glass" role="group" aria-label="筛选存放类型">
       {filters.map((type) => (
         <button
           key={type}
@@ -173,7 +173,7 @@ export function StationGrid({
       <button onClick={onBack} className="xc-back">
         <ArrowLeft size={16} /> 返回{CAMPUS_DEMO_LABEL}
       </button>
-      <div className="xc-detail-heading">
+      <div className="xc-detail-heading ui-glass">
         <div>
           <div className="xc-context">
             <MapPin size={15} /> {CAMPUS_DEMO_LABEL} <span> / </span> {fridge.id}

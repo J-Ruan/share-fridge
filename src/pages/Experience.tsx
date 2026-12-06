@@ -169,7 +169,7 @@ export default function Experience() {
         )}
         {!fridge ? (
           <>
-            <section className="xc-student-hero ui-enter">
+            <section className="xc-student-hero ui-glass ui-enter">
               <div className="xc-hero-copy">
                 <div className="xc-page-top">
                   <span className="xc-hero-campus">

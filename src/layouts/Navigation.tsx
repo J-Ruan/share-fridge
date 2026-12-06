@@ -91,9 +91,7 @@ export default function Navigation() {
     </Link>
   ))
   return (
-    <header className={
-      'site-header' + (pathname === '/' ? ' site-header-home' : '') + (scrolled ? ' elevated' : '')
-    }>
+    <header className={'site-header' + (scrolled ? ' elevated' : '')}>
       <div className="site-header-inner ui-glass">
         <Link className="wordmark" to="/">
           <img
