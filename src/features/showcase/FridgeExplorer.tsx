@@ -32,7 +32,7 @@ export default function FridgeExplorer() {
             <button
               key={id}
               type="button"
-              className={`home-hotspot home-hotspot-${id}`}
+              className={`home-hotspot home-hotspot-${id} ui-glass`}
               aria-controls="fridge-explorer-info"
               aria-pressed={active === id}
               onClick={() => setActive(active === id ? null : id)}
@@ -45,24 +45,25 @@ export default function FridgeExplorer() {
       </figure>
       <div
         className="home-hotspot-info"
+        data-selection={active ?? undefined}
         id="fridge-explorer-info"
         role="status"
       >
         {active === null ? (
           <p>点选温区或格口查看说明</p>
         ) : active === 'locker' ? (
-          <>
+          <div key={active} className="home-hotspot-detail">
             <strong>单格参考净尺寸 230 × 340 × 240 mm</strong>
             <p>整机参考外廓 1,400 × 750 × 1,950 mm（宽 × 深 × 高）。</p>
             <p>适合尺寸允许的密封容器，存放前应根据食品标签选择温区。</p>
-          </>
+          </div>
         ) : (
-          <>
+          <div key={active} className="home-hotspot-detail">
             <strong>
               设备设计目标 {String(temperatureTargets[active]).replace('-', '−')}℃
             </strong>
             <p>{suitableFor[active]}</p>
-          </>
+          </div>
         )}
       </div>
     </div>
