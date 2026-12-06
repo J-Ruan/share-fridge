@@ -42,25 +42,39 @@ export default function Home() {
   useEffect(() => {
     const page = pageRef.current
     if (!page || typeof IntersectionObserver === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const observer = new IntersectionObserver((entries) => {
       for (const { isIntersecting, target } of entries) {
         if (!isIntersecting) continue
         observer.unobserve(target)
+        target.classList.remove('home-scroll-pending')
         const focused = document.activeElement
         if (target.contains(focused) || target.closest('section') === focused) continue
         target.classList.add('home-scroll-enter')
       }
-    })
+    }, { rootMargin: '0px 0px -56px 0px' })
 
+    const viewportHeight = window.innerHeight
+    const targets: Element[] = []
     const modules = page.querySelectorAll(
-      '.showcase-section > *, .home-materials > header, .home-materials > nav, .home-footer',
+      '.showcase-section, .showcase-service-flow, .home-materials > header, .home-footer',
     )
     for (const module of modules) {
-      if (module.getBoundingClientRect().top >= window.innerHeight) observer.observe(module)
+      // Animate the heading of a long module to avoid moving its entire table or grid.
+      const target = module.matches('.home-services') || module.clientHeight > viewportHeight * 0.72
+        ? module.querySelector(':scope > .showcase-heading, :scope > .showcase-demo-panel, :scope > h3')
+        : module
+      if (!target || target.getBoundingClientRect().top < viewportHeight) continue
+      targets.push(target)
+      target.classList.add('home-scroll-pending')
+      observer.observe(target)
     }
 
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      for (const target of targets) target.classList.remove('home-scroll-pending', 'home-scroll-enter')
+    }
   }, [])
 
   return (

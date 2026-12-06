@@ -600,21 +600,6 @@
   outline-color: #a7d8c7;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .showcase-bar span {
-      animation: showcase-bar-grow linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 29%;
-    }
-  }
-
-  @keyframes showcase-bar-grow {
-    from { transform: scaleX(0.28); }
-    to { transform: scaleX(1); }
-  }
-}
-
 @media (max-width: 700px) {
   .showcase-grid,
   .showcase-pair,
