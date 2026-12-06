@@ -18,6 +18,7 @@ test('moves focus to the selected project section from the mobile menu', () => {
   section.scrollIntoView = () => {}
   fireEvent.click(screen.getByRole('button', { name: '打开菜单' }))
   const menu = screen.getByRole('navigation', { name: '移动导航' })
+  expect(within(menu).getByRole('link', { name: '模拟预约储物格' })).toHaveAttribute('href', '/experience')
   const link = within(menu).getByRole('link', { name: '项目背景' })
   link.focus()
   fireEvent.click(link)
@@ -51,6 +52,7 @@ test('keeps scroll in place when a student changes the selected point in the URL
   )
 
   scrollTo.mockClear()
+  expect(screen.getByRole('link', { name: '模拟预约储物格' })).toHaveAttribute('aria-current', 'page')
   fireEvent.click(screen.getByRole('link', { name: '打开东区宿舍' }))
   expect(scrollTo).not.toHaveBeenCalled()
 })

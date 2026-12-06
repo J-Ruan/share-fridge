@@ -8,6 +8,7 @@ const sections = [
   ['亲自预约', '/#demo'],
   ['项目资料', '/#materials'],
 ] as const
+const studentLabel = '模拟预约储物格'
 
 function focusSection(section: HTMLElement) {
   const disclosure = section.closest('details')
@@ -25,7 +26,6 @@ function focusSection(section: HTMLElement) {
 
 export default function Navigation() {
   const { pathname, hash } = useLocation()
-  const studentLabel = pathname === '/' ? '模拟预约储物格' : '学生端体验'
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
