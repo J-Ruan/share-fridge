@@ -1,11 +1,6 @@
 import {
   ArrowRight,
-  CalendarClock,
-  ClipboardList,
   Clock3,
-  Package,
-  Snowflake,
-  Thermometer,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { orderLabels, typeLabels } from '../../store'
@@ -88,7 +83,7 @@ export function Orders({
       tabIndex={-1}
     >
       <div className="xc-section-title">
-        <div>
+        <div className="xc-orders-heading">
           <h2 id="xc-order-heading">我的订单</h2>
           <span className="xc-simulation">模拟订单</span>
         </div>
@@ -102,19 +97,7 @@ export function Orders({
         </div>
       </div>
       {shown.length === 0 ? (
-        <div className="xc-empty">
-          <span className="xc-order-symbol" aria-hidden="true">
-            <ClipboardList size={23} />
-          </span>
-          <div>
-            <strong>{history ? '暂无历史订单' : '暂无进行中的订单'}</strong>
-            <p>
-              {history
-                ? '完成或取消后的订单会保存在这里。'
-                : '选择服务点位，开始第一次预约。'}
-            </p>
-          </div>
-        </div>
+        <p className="xc-empty">{history ? '暂无历史订单' : '暂无进行中的订单'}</p>
       ) : (
         <div className="xc-orders">
           {shown.map((order) => (
@@ -124,13 +107,6 @@ export function Orders({
               aria-label={'储物格 ' + order.slotId + ' 订单'}
             >
               <div className="xc-order-main">
-                <span className={'xc-order-symbol ' + order.type}>
-                  {order.type === 'chilled' ? (
-                    <Thermometer size={24} />
-                  ) : (
-                    <Snowflake size={24} />
-                  )}
-                </span>
                 <div>
                   <h3>
                     {fridges.find((f) => f.id === order.fridgeId)?.location}{' '}
@@ -146,7 +122,7 @@ export function Orders({
               </div>
               <div className="xc-order-meta">
                 <span>
-                  <CalendarClock size={15} /> 预计结束 {timeLabel(order.endsAt)}
+                  预计结束 {timeLabel(order.endsAt)}
                 </span>
                 <b>{money(order.amount)}</b>
               </div>
@@ -172,7 +148,7 @@ export function Orders({
                         className="xc-primary"
                         onClick={() => onAction('store', order)}
                       >
-                        <Package size={15} /> 确认存放
+                        确认存放
                       </button>
                     </>
                   )}

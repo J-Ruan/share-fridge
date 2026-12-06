@@ -1,14 +1,10 @@
 import {
   ArrowLeft,
-  ArrowUpRight,
-  BookOpen,
-  Building2,
   ChevronDown,
+  ChevronRight,
   CircleCheck,
   Clock3,
   DoorClosed,
-  MapPin,
-  Refrigerator,
   Snowflake,
   Thermometer,
   Wrench,
@@ -16,7 +12,6 @@ import {
 import {
   CAMPUS_DEMO_LABEL,
   reservationBlockReason,
-  slotCounts,
   statusLabels,
   temperatureTargets,
   typeLabels,
@@ -46,6 +41,8 @@ function ZoneFilters({
       {filters.map((type) => (
         <button
           key={type}
+          type="button"
+          className={type}
           aria-pressed={filter === type}
           onClick={() => setFilter(type)}
         >
@@ -56,7 +53,7 @@ function ZoneFilters({
   )
 }
 
-export function StationCards({
+export function StationList({
   fridges,
   slots,
   filter,
@@ -69,10 +66,11 @@ export function StationCards({
   setFilter: (value: TypeFilter) => void
   onSelect: (id: string) => void
 }) {
+  const visibleTypes = filter === 'all' ? types : [filter]
   return (
     <section
       id="xc-station-list"
-      className="xc-section"
+      className="xc-station-list"
       aria-labelledby="xc-station-heading"
       tabIndex={-1}
     >
@@ -80,67 +78,36 @@ export function StationCards({
         <h2 id="xc-station-heading">{CAMPUS_DEMO_LABEL}</h2>
         <ZoneFilters filter={filter} setFilter={setFilter} />
       </div>
-      {filter !== 'all' && (
-        <p className="xc-site-prompt">选择点位，下方显示各点位的{typeLabels[filter]}格口余量。</p>
-      )}
-      <div className="xc-stations">
-        {fridges.map((fridge, i) => {
-          const counts = slotCounts(
-            slots.filter((slot) => (
-              slot.fridgeId === fridge.id && (filter === 'all' || slot.type === filter)
-            )),
-          )
+      <ul className="xc-stations">
+        {fridges.map((fridge) => {
           const pauseReason = reservationBlockReason(fridge)
-          const SiteIcon = i === 2 ? BookOpen : Building2
+          const availableSlots = slots.filter(
+            (slot) => slot.fridgeId === fridge.id && slot.status === 'free',
+          )
           return (
-            <button
-              key={fridge.id}
-              className="xc-station-card"
-              onClick={() => onSelect(fridge.id)}
-            >
-              <span className="xc-card-top">
-                <span className={'xc-site-icon tone-' + i}>
-                  <SiteIcon size={22} />
+            <li key={fridge.id}>
+              <button type="button" className="xc-station-row" onClick={() => onSelect(fridge.id)}>
+                <span className="xc-station-name">
+                  <strong>{fridge.location}</strong>{' '}
+                  <span>{fridge.id}</span>
                 </span>
-                <span className="xc-corner-arrow">
-                  <ArrowUpRight size={17} />
-                </span>
-              </span>
-              <span className="xc-card-name">
-                <strong>{fridge.location}</strong>
-                <span className="xc-fridge-code">{fridge.id}</span>
-              </span>
-              <span className="xc-site-count">
-                <i
-                  className={
-                    'xc-dot ' + (pauseReason ? 'maintenance' : 'free')
-                  }
-                />
-                <b><em>{pauseReason ? 0 : counts.free}</em> 格可预约</b>
-                <span> / 共 {counts.total} 格</span>
-              </span>
-              <span className={pauseReason ? 'xc-capacity paused' : 'xc-capacity'} aria-hidden="true">
-                {statuses.map((s) => (
-                  <span
-                    key={s}
-                    className={'xc-bar-' + s}
-                    style={{ flexGrow: counts[s] }}
-                  />
-                ))}
-              </span>
-              <span className="xc-mini-stats">
-                {pauseReason ? <span>{pauseReason}</span> : (
-                  <>
-                    <span>使用中 <b>{counts.occupied}</b></span>
-                    <span>预约中 <b>{counts.reserved}</b></span>
-                    <span>维护中 <b>{counts.maintenance}</b></span>
-                  </>
+                {pauseReason ? (
+                  <span className="xc-station-paused">{pauseReason}</span>
+                ) : (
+                  <span className="xc-station-capacities">
+                    {visibleTypes.map((type) => (
+                      <span key={type} className={type}>
+                        {typeLabels[type]} <b>{availableSlots.filter((slot) => slot.type === type).length}</b> 格可预约
+                      </span>
+                    ))}
+                  </span>
                 )}
-              </span>
-            </button>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </section>
   )
 }
@@ -175,11 +142,7 @@ export function StationGrid({
       </button>
       <div className="xc-detail-heading">
         <div>
-          <div className="xc-context">
-            <MapPin size={15} /> {CAMPUS_DEMO_LABEL} <span> / </span> {fridge.id}
-          </div>
           <h1 id="xc-grid-heading">{fridge.location}</h1>
-          <p>选择空闲储物格，预约本次存放。</p>
         </div>
         <label className="xc-label-select">
           切换点位
@@ -280,20 +243,15 @@ export function Guide() {
     ['按时取出', '在预计结束前取出，或提前延长时间。'],
   ]
   return (
-    <section
+    <details
       id="xc-guide"
-      className="xc-section xc-guide"
-      aria-labelledby="xc-guide-heading"
+      className="xc-section xc-guide xc-disclosure"
       tabIndex={-1}
     >
-      <div className="xc-section-title">
-        <h2 id="xc-guide-heading">使用指南</h2>
-        <Refrigerator size={19} />
-      </div>
+      <summary>使用指南 <ChevronDown size={17} aria-hidden="true" /></summary>
       <ol>
-        {steps.map(([t, b], i) => (
+        {steps.map(([t, b]) => (
           <li key={t}>
-            <small aria-hidden="true">{i + 1}</small>
             <div>
               <strong>{t}</strong>
               <p>{b}</p>
@@ -304,6 +262,6 @@ export function Guide() {
       <p className="xc-guide-foot">
         请保持储物格清洁，避免存放易燃物品、变质食物或未密封的液体。
       </p>
-    </section>
+    </details>
   )
 }

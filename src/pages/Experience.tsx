@@ -1,27 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  ArrowUpRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   MapPin,
-  Snowflake,
-  Thermometer,
   X,
 } from 'lucide-react'
 import {
-  CAMPUS_DEMO_LABEL,
-  price,
-  reservationBlockReason,
   STUDENT_ID,
   useFridgeStore,
 } from '../store'
-import type { StorageType } from '../store/types'
 import CampusMap from '../features/student/CampusMap'
 import {
   Guide,
-  StationCards,
+  StationList,
   StationGrid,
   type TypeFilter,
 } from '../features/student/Stations'
@@ -56,16 +50,10 @@ export default function Experience() {
   const dialog: DialogRequest | null = request ?? (
     sharedOrder ? { action: 'details', id: sharedOrder.id } : null
   )
-  const toStore = orders.filter((o) => o.status === 'pending').length
-  const toCollect = orders.filter((o) => o.status === 'stored').length
-  const hasActiveOrders = toStore + toCollect > 0
+  const [nextOrder, ...otherActiveOrders] = orders
+    .filter((order) => order.status === 'pending' || order.status === 'stored')
+    .sort((a, b) => a.endsAt - b.endsAt || a.id.localeCompare(b.id))
   const history = params.get('orders') === 'history'
-  const freeCount = state.fridges.reduce((sum, device) => {
-    if (reservationBlockReason(device)) return sum
-    return sum + state.slots.filter(
-      (s) => s.fridgeId === device.id && s.status === 'free',
-    ).length
-  }, 0)
   useEffect(() => setRequest(null), [locationKey])
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000)
@@ -99,14 +87,6 @@ export default function Experience() {
       else next.set('zone', type)
     })
   }
-  function quickBook(type: StorageType) {
-    if (type === filter) {
-      goToSection('xc-station-list')
-      return
-    }
-    nextSection.current = 'xc-station-list'
-    setFilter(type)
-  }
   function closeOrderDetails() {
     if (locationState?.fromStudentOrders === true) navigate(-1)
     else updateParams((next) => next.delete('order'), true)
@@ -126,6 +106,11 @@ export default function Experience() {
       nextSection.current = 'xc-my-orders'
       setHistory(false)
     } else goToSection('xc-my-orders')
+  }
+  function openGuide() {
+    const guide = document.querySelector<HTMLDetailsElement>('#xc-guide')
+    if (guide) guide.open = true
+    goToSection('xc-guide')
   }
   const orderSection = (
     <Orders
@@ -153,75 +138,46 @@ export default function Experience() {
             </button>
           </div>
         )}
-        {hasActiveOrders && (
-          <div className="xc-active-summary">
+        {nextOrder && (
+          <section className="xc-active-summary" aria-label="下一步">
             <div>
-              <strong>进行中的模拟订单</strong>
-              <small>{[
-                toStore ? `${toStore} 笔待存放` : null,
-                toCollect ? `${toCollect} 笔待取件` : null,
-              ].filter(Boolean).join(' · ')}</small>
+              <p className="xc-task-label">
+                {nextOrder.status === 'stored' ? '待取件' : '待存放'}
+                <span className="xc-simulation">模拟订单</span>
+              </p>
+              <strong>
+                {state.fridges.find((device) => device.id === nextOrder.fridgeId)?.location} · {nextOrder.slotId}
+              </strong>
             </div>
-            <button className="xc-secondary" onClick={openCurrentOrders}>
+            <button
+              className="xc-primary"
+              onClick={() => setRequest({
+                action: nextOrder.status === 'stored' ? 'collect' : 'store',
+                id: nextOrder.id,
+              })}
+            >
+              {nextOrder.status === 'stored' ? '取出食品' : '确认存放'}
+            </button>
+            <button className="xc-text xc-task-orders" onClick={openCurrentOrders}>
+              {otherActiveOrders.length > 0 && `另有 ${otherActiveOrders.length} 笔 · `}
               查看当前订单
             </button>
-          </div>
+          </section>
         )}
         {!fridge ? (
           <>
-            <section className="xc-student-hero ui-enter">
-              <div className="xc-hero-copy">
-                <div className="xc-page-top">
-                  <span className="xc-hero-campus">
-                    <MapPin size={15} /> {CAMPUS_DEMO_LABEL}
-                  </span>
-                  <span className="xc-simulation">模拟服务</span>
-                </div>
-                <h1>校园共享冰箱</h1>
-                <p>按小时预约储物格，冷藏或冷冻食品。</p>
-                <div className="xc-overview">
-                  <span><b>{state.fridges.length}</b> 个校园点位</span>
-                  <span>
-                    <i className="xc-dot" /> <b>{freeCount}</b> 格可预约
-                  </span>
-                </div>
-                <div className="xc-quick">
-                  <button
-                    className="xc-primary"
-                    onClick={() => quickBook('chilled')}
-                    aria-controls="xc-station-list"
-                  >
-                    <Thermometer size={19} />
-                    <span>
-                      预约冷藏
-                      <small>{price('chilled', 1)} 元 / 小时</small>
-                    </span>
-                    <ArrowUpRight size={15} className="xc-quick-arrow" />
-                  </button>
-                  <button
-                    className="xc-secondary"
-                    onClick={() => quickBook('frozen')}
-                    aria-controls="xc-station-list"
-                  >
-                    <Snowflake size={19} />
-                    <span>
-                      预约冷冻
-                      <small>{price('frozen', 1)} 元 / 小时</small>
-                    </span>
-                    <ArrowUpRight size={15} className="xc-quick-arrow" />
-                  </button>
-                </div>
-              </div>
-              <CampusMap onSelect={(id) => openSite(id)} />
-            </section>
-            {hasActiveOrders && orderSection}
-            <StationCards
+            <h1>校园共享冰箱</h1>
+            <StationList
               fridges={state.fridges}
               slots={state.slots}
               filter={filter}
               setFilter={setFilter}
               onSelect={(id) => openSite(id)}
             />
+            <details className="xc-disclosure">
+              <summary>查看点位图 <ChevronDown size={17} aria-hidden="true" /></summary>
+              <CampusMap onSelect={(id) => openSite(id)} />
+            </details>
           </>
         ) : (
           <StationGrid
@@ -235,10 +191,10 @@ export default function Experience() {
             onSite={openSite}
           />
         )}
-        {(fridge || !hasActiveOrders) && orderSection}
+        {orderSection}
         <Guide />
       </div>
-      <nav className="xc-mobile-nav ui-glass" aria-label="学生服务">
+      <nav className="xc-mobile-nav" aria-label="学生服务">
         <button
           type="button"
           className="xc-nav-campus"
@@ -256,7 +212,7 @@ export default function Experience() {
         <button
           type="button"
           className="xc-nav-guide"
-          onClick={() => goToSection('xc-guide')}
+          onClick={openGuide}
         >
           <BookOpen size={19} aria-hidden="true" /> 指南
         </button>
@@ -279,7 +235,7 @@ export default function Experience() {
         />
       )}
       {toast && (
-        <div className="xc-toast ui-glass ui-enter" role="status">
+        <div className="xc-toast ui-enter" role="status">
           <CheckCircle2 size={18} />
           <span>{toast}</span>
           <button onClick={() => setToast('')} aria-label="关闭提示">

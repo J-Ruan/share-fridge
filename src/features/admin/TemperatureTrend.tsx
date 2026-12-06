@@ -1,7 +1,6 @@
 import { temperatureTargets, typeLabels } from '../../store'
 import type { StorageType } from '../../store'
 import type { temperatures } from '../../store'
-import { time } from './ui'
 
 type Readings = ReturnType<typeof temperatures>
 
@@ -49,16 +48,9 @@ export default function TemperatureTrend({
       <figcaption>
         <div>
           <span>{first.label}</span>
-          <span className="ad-temp-target-label">目标 {target}℃</span>
+          <span className="ad-temp-target-label">设备设计目标 {target}℃</span>
           <span>{last.label}</span>
         </div>
-        {anomaly && (
-          <p className="ad-temp-marker-label">
-            {anomalyStartedAt === undefined
-              ? '旧记录未保存异常开始时间'
-              : `异常开始 ${time(anomalyStartedAt)}${anomalyX === null ? '（图表范围外）' : ''}`}
-          </p>
-        )}
       </figcaption>
     </figure>
   )

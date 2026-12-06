@@ -14,7 +14,7 @@ export function Controls({
   notify: (message: string) => void
 }) {
   return (
-    <Panel title="演示数据工具">
+    <Panel title="演示数据工具" aside={<span className="ad-meta">当前浏览器</span>}>
       <div className="ad-tools">
         <div>
           <span className="ad-station-icon">
@@ -22,7 +22,7 @@ export function Controls({
           </span>
           <div>
             <h3>JSON 数据备份</h3>
-            <p>下载当前设备、储物格和订单的完整快照。</p>
+            <p>包含设备、格口和订单。</p>
           </div>
           <button
             className="ad-btn"
@@ -44,7 +44,7 @@ export function Controls({
           </span>
           <div>
             <h3>恢复设备</h3>
-            <p>恢复初始维护设置和温度状态，保留当前订单。</p>
+            <p>还原维护和温度状态，保留订单。</p>
           </div>
           <button
             className="ad-btn"
@@ -68,7 +68,7 @@ export function Controls({
           </span>
           <div>
             <h3>清空订单</h3>
-            <p>移除全部演示订单并释放相应储物格。</p>
+            <p>释放关联的储物格。</p>
           </div>
           <button
             className="ad-btn danger"
@@ -93,7 +93,7 @@ export function Controls({
           </span>
           <div>
             <h3>重新开始演示</h3>
-            <p>重建初始示例设备与订单，覆盖当前演示进度。</p>
+            <p>用初始示例覆盖当前演示数据。</p>
           </div>
           <button
             className="ad-btn danger"

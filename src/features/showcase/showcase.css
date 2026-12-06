@@ -1,5 +1,5 @@
 .showcase-section {
-  padding-block: clamp(38px, 5.4vw, 78px);
+  padding-block: clamp(26px, 4vw, 50px);
 }
 
 .showcase-section + .showcase-section {
@@ -12,7 +12,7 @@
 
 .showcase-section h2 {
   color: var(--ink);
-  font-size: clamp(29px, 3.7vw, 51px);
+  font-size: clamp(25px, 3vw, 36px);
   font-weight: 770;
   letter-spacing: -0.065em;
   line-height: 1.17;
@@ -28,18 +28,6 @@
 
 .showcase-heading p {
   font-size: clamp(15px, 1.25vw, 17px);
-}
-
-.showcase-band {
-  border-block: 1px solid var(--line);
-}
-
-.showcase-market {
-  background: linear-gradient(150deg, #f4f8f7, #f4f7fa 60%, #f8fafb);
-}
-
-.showcase-planning {
-  background: linear-gradient(138deg, #f3f7f5, #f8faf9 68%);
 }
 
 .showcase-grid,
@@ -78,7 +66,6 @@
 }
 
 .showcase-card h3,
-.showcase-flow h4,
 .showcase-timeline h3 {
   margin-block: 13px 4px;
   font-size: 17px;
@@ -87,7 +74,6 @@
 
 .showcase-card p,
 .showcase-card dd,
-.showcase-flow p,
 .showcase-timeline p,
 .showcase-actor dd {
   color: var(--muted);
@@ -230,44 +216,6 @@
   color: #496962;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-}
-
-.showcase-service-flow {
-  margin-top: clamp(22px, 3.5vw, 40px);
-}
-
-.showcase-service-flow > h3 {
-  margin-bottom: 14px;
-  color: var(--ink);
-  font-size: clamp(19px, 2.5vw, 26px);
-  font-weight: 740;
-}
-
-.showcase-flow {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(10px, 1.7vw, 22px);
-}
-
-.showcase-flow li {
-  position: relative;
-  padding: 14px 0 12px;
-  border-top: 1px solid var(--line);
-}
-
-.showcase-flow-icon {
-  display: inline-flex;
-  padding: 10px;
-  border-radius: 13px;
-  background: #eaf3ef;
-  color: var(--accent);
-}
-
-.showcase-flow-arrow {
-  position: absolute;
-  top: 28px;
-  right: 7px;
-  color: #829b91;
 }
 
 .showcase-survey {
@@ -548,61 +496,9 @@
   margin-top: 5px;
 }
 
-.showcase-demo-panel {
-  padding: clamp(28px, 6.4vw, 86px) clamp(20px, 4vw, 46px);
-  border-radius: clamp(22px, 3vw, 38px);
-  background:
-    radial-gradient(ellipse at 82% 0%, rgb(91 147 133 / 0.3), transparent 62%),
-    linear-gradient(132deg, #193d34, #214b43 70%, #214039);
-  text-align: center;
-}
-
-.showcase-demo-panel .showcase-heading {
-  margin: 0;
-}
-
-.showcase-demo-panel h2 {
-  color: #f5faf8;
-}
-
-.showcase-demo-panel .showcase-heading p {
-  margin-inline: auto;
-  color: #d5e8e2;
-}
-
-.showcase-demo .home-actions {
-  justify-content: center;
-}
-
-.showcase-demo .ui-button {
-  border-color: #a0bcb0;
-  background: transparent;
-  color: #f2f8f5;
-}
-
-.showcase-demo .ui-button:hover {
-  border-color: #e2ebe7;
-  background: #315a50;
-}
-
-.showcase-demo .ui-primary {
-  border-color: #e7f2ec;
-  background: #e7f2ec;
-  color: #204b3b;
-}
-
-.showcase-demo .ui-primary:hover {
-  border-color: #fff;
-  background: #fff;
-}
-
-.showcase-demo .ui-button:focus-visible {
-  outline-color: #a7d8c7;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .showcase-section > :where(.showcase-heading, .showcase-grid, .showcase-product, .showcase-demo-panel),
+    .showcase-section > :where(.showcase-heading, .showcase-grid, .showcase-product),
     .showcase-survey,
     .showcase-model {
       animation: showcase-reveal linear both;
@@ -636,34 +532,6 @@
   .showcase-campus,
   .showcase-sites {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .showcase-flow {
-    gap: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .showcase-flow li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: 13px;
-    padding: 13px 0;
-  }
-
-  .showcase-flow-icon {
-    grid-row: span 2;
-  }
-
-  .showcase-flow h4 {
-    margin: 0;
-  }
-
-  .showcase-flow-arrow {
-    inset: auto auto -8px 13px;
-    z-index: 1;
-    transform: rotate(90deg);
-    background: var(--paper);
   }
 
   .showcase-sample {

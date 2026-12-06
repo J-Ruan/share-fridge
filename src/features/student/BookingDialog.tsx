@@ -26,11 +26,11 @@ const confirmations = {
   cancel: '确认取消',
 }
 const messages = {
-  reserve: '预约成功，请在存放食品后确认存放。',
-  store: '已确认存放，储物格正在使用中。',
-  extend: '已延长存放时间。',
-  collect: '取出成功，订单已完成。',
-  cancel: '预约已取消。',
+  reserve: '预约成功',
+  store: '已确认存放',
+  extend: '存放时间已延长',
+  collect: '已取出，订单完成',
+  cancel: '预约已取消',
 }
 
 export default function BookingDialog({
@@ -78,7 +78,7 @@ export default function BookingDialog({
     const next = findAvailableSlot(type)
     if (next) {
       setSlotId(next.id)
-      setChangedSlot(`已改选 ${next.id} ${typeLabels[type]}格，请核对。`)
+      setChangedSlot(`已改选 ${next.id} ${typeLabels[type]}格`)
       setError('')
     }
   }
@@ -115,22 +115,12 @@ export default function BookingDialog({
         </p>
       ) : (
         <>
-          <div className="xc-dialog-location">
-            <span className={'xc-site-icon ' + slot.type}>
-              {slot.type === 'chilled' ? (
-                <Thermometer size={23} />
-              ) : (
-                <Snowflake size={23} />
-              )}
-            </span>
-            <div>
-              <strong>{fridge.location}</strong>
-              <p>
-                {slot.id} · {typeLabels[slot.type]}格
-              </p>
+          {action !== 'reserve' && (
+            <div className="xc-dialog-location">
+              <strong>{fridge.location}{action !== 'details' && ` · ${slot.id}`}</strong>
+              <span className="xc-simulation">模拟订单</span>
             </div>
-            <span className="xc-simulation">模拟订单</span>
-          </div>
+          )}
           {action === 'details' && order && <OrderFacts order={order} />}
           {action === 'reserve' && (
             <fieldset className="xc-fieldset">
@@ -154,9 +144,7 @@ export default function BookingDialog({
                   </button>
                 ))}
               </div>
-              <small role="status" aria-atomic="true">
-                {changedSlot || '切换温区时，将选择该温区的首个可预约格口。'}
-              </small>
+              <p className="xc-slot-feedback" role="status" aria-atomic="true">{changedSlot}</p>
             </fieldset>
           )}
           {isDuration && (
@@ -228,7 +216,7 @@ export default function BookingDialog({
                 <div className="xc-estimate">
                   <div>
                     <strong>延长后总费用</strong>
-                    <small>{typeLabels[slot.type]} {price(slot.type, 1)} 元 / 小时</small>
+                    <span>模拟费用</span>
                   </div>
                   <b aria-live="polite">{valid ? money(price(slot.type, hours + order.hours)) : '—'}</b>
                 </div>
@@ -242,19 +230,17 @@ export default function BookingDialog({
           )}
           {action === 'store' && (
             <p className="xc-confirm-copy">
-              请确认食品已密封并放入 {slot.id}{' '}
-              储物格。确认后，订单将变为存放中。
+              请确认食品已密封并放入格口。
             </p>
           )}
           {action === 'collect' && (
             <p className="xc-confirm-copy">
-              请确认已取出全部食品并清洁储物格。取出后，本单将以{' '}
-              {order && money(order.amount)} 完成模拟结算。
+              请取出全部食品并清洁格口。模拟结算 {order && money(order.amount)}。
             </p>
           )}
           {action === 'cancel' && (
             <p className="xc-confirm-copy">
-              取消后将释放 {slot.id} 储物格，本次预约不会产生模拟费用。
+              取消后释放格口，无需支付费用。
             </p>
           )}
           {unavailable && (
@@ -275,15 +261,16 @@ export default function BookingDialog({
           {action !== 'details' && (
             <div className={'xc-dialog-footer' + (action === 'reserve' ? ' xc-reservation-footer' : '')}>
               {action === 'reserve' && (
-                <div className="xc-estimate" role="group" aria-label="预约确认信息">
-                  <div>
-                    <strong>{fridge.location} · {slot.id} · {typeLabels[slot.type]}</strong>
-                    <small>{valid ? hours + ' 小时' : '请选择有效时长'} · 模拟费用</small>
-                  </div>
-                  <b aria-live="polite">{valid ? money(price(slot.type, hours)) : '—'}</b>
+                <div className="xc-reservation-summary" role="group" aria-label="预约确认信息">
+                  <strong>
+                    {fridge.location} · {slot.id} · {typeLabels[slot.type]}{valid && ` · ${hours} 小时`}
+                  </strong>
+                  <p className="xc-reservation-fee">
+                    <b aria-live="polite">{valid ? money(price(slot.type, hours)) : '—'}</b>
+                    <span>模拟费用</span>
+                  </p>
                 </div>
               )}
-              <small>仅用于产品演示，无需支付。</small>
               <button
                 className="xc-primary"
                 onClick={confirm}

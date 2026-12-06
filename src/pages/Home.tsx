@@ -1,129 +1,41 @@
-import { ArrowRight, Box, ChevronDown, Clock3, Snowflake, Thermometer } from 'lucide-react'
+import { ArrowRight, DoorOpen, MapPin, PackageCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import BusinessSections from '../features/showcase/BusinessSections'
 import FridgeExplorer from '../features/showcase/FridgeExplorer'
-import MarketSections from '../features/showcase/MarketSections'
-import {
-  FuturePlans,
-  ProjectOverview,
-  ServiceFlow,
-} from '../features/showcase/ServiceSections'
-import { CAMPUS_DEMO_LABEL } from '../store/data'
 import '../styles/home.css'
-import '../features/showcase/showcase.css'
 
-const services = [
-  {
-    icon: Thermometer,
-    title: '共享冷藏',
-    text: '适合临时存放水果、饮品等需要冷藏的食品。',
-  },
-  {
-    icon: Snowflake,
-    title: '共享冷冻',
-    text: '为需要冷冻保存的食品预留独立温区。',
-  },
-  {
-    icon: Box,
-    title: '独立储物格',
-    text: `在${CAMPUS_DEMO_LABEL}查看各温区的空闲格口。`,
-  },
-  {
-    icon: Clock3,
-    title: '按小时预约',
-    text: '线上选择格口和时长，模拟预约、存放与取出。',
-  },
+const steps = [
+  { label: '选格', detail: '选择温区、点位和存放时长。', icon: MapPin },
+  { label: '存放', detail: '密封食品，放入对应格口。', icon: DoorOpen },
+  { label: '取件', detail: '按时取出，在订单中确认。', icon: PackageCheck },
 ]
 
 export default function Home() {
   return (
     <main className="home-page">
-      <section className="home-hero" aria-labelledby="home-heading">
-        <div className="home-container home-hero-layout">
-          <div className="home-hero-copy">
-            <span className="home-badge">{CAMPUS_DEMO_LABEL}</span>
-            <h1 id="home-heading">
-              <span>让每一份新鲜，</span>{' '}
-              <span>都有妥善的归处。</span>
-            </h1>
-            <p className="home-intro">
-              鲜存站是面向校园的共享冰箱服务方案，为宿舍空间有限的学生提供按需预约的冷藏与冷冻储物格。
-            </p>
-            <div className="home-actions">
-              <Link className="ui-button ui-primary" to="/experience">
-                体验学生端 <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link className="ui-button" to="/admin">
-                查看管理后台
-              </Link>
-            </div>
-          </div>
-          <FridgeExplorer />
-        </div>
-      </section>
-      <ProjectOverview />
-      <section
-        className="home-container showcase-section home-services"
-        id="service"
-        aria-labelledby="service-heading"
-      >
-        <header className="showcase-heading">
-          <h2 id="service-heading">核心服务</h2>
-        </header>
-        <div className="home-cards">
-          {services.map(({ icon: Icon, title, text }) => (
-            <article key={title}>
-              <Icon size={23} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
+      <div className="home-container home-hero-layout">
+        <section className="home-hero-copy" id="demo" aria-labelledby="home-heading">
+          <h1 id="home-heading">校园共享冰箱</h1>
+          <p className="home-intro">按小时预约冷藏和冷冻格口。</p>
+          <Link className="ui-button ui-primary home-book" to="/experience">
+            体验预约 <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </section>
+        <FridgeExplorer />
+      </div>
+      <section className="home-container home-steps" id="service" aria-labelledby="flow-heading">
+        <h2 id="flow-heading">三步使用</h2>
+        <ol>
+          {steps.map(({ label, detail, icon: Icon }) => (
+            <li key={label}>
+              <Icon size={22} aria-hidden="true" />
+              <div>
+                <h3>{label}</h3>
+                <p>{detail}</p>
+              </div>
+            </li>
           ))}
-        </div>
-        <ServiceFlow />
+        </ol>
       </section>
-      <section
-        className="home-container showcase-section showcase-demo"
-        id="demo"
-        aria-labelledby="demo-heading"
-      >
-        <div className="showcase-demo-panel">
-          <div className="showcase-heading">
-            <h2 id="demo-heading">亲自体验预约与取货</h2>
-            <p>在学生端创建模拟订单，再到管理后台查看格口和营业额如何更新。</p>
-          </div>
-          <div className="home-actions">
-            <Link className="ui-button ui-primary" to="/experience">
-              体验学生端 <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <Link className="ui-button" to="/admin">
-              查看管理后台
-            </Link>
-          </div>
-        </div>
-      </section>
-      <details className="home-materials" id="materials">
-        <summary className="home-container home-materials-summary" aria-labelledby="materials-label">
-          <span>
-            <strong id="materials-label">项目资料</strong>
-            <small>市场调研、商业模式、预算与运营规划</small>
-          </span>
-          <ChevronDown size={22} aria-hidden="true" />
-        </summary>
-        <nav className="home-container home-materials-links" aria-label="项目资料导航">
-          <Link to="/#market">市场调研</Link>
-          <Link to="/#business">商业模式</Link>
-          <Link to="/#budget">成本预算</Link>
-          <Link to="/#forecast">收益预测</Link>
-          <Link to="/#operations">运营规划</Link>
-        </nav>
-        <MarketSections />
-        <BusinessSections />
-        <FuturePlans />
-      </details>
-      <footer className="home-container home-footer">
-        <strong>鲜存站 · XianCunZhan</strong>
-        <span>课程项目原型 · 设备与订单均为模拟数据</span>
-      </footer>
     </main>
   )
 }

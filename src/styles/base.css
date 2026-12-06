@@ -96,6 +96,11 @@ section[id] {
   scroll-margin-top: var(--header-offset);
 }
 
+.home-container {
+  width: min(calc(100% - clamp(40px, 9vw, 128px)), 1180px);
+  margin-inline: auto;
+}
+
 .ui-glass {
   background: var(--glass-fallback);
   border: 1px solid #dfe8e3;
@@ -171,15 +176,6 @@ section[id] {
   letter-spacing: 0.025em;
 }
 
-.wordmark small {
-  display: block;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  margin-top: 3px;
-  color: var(--muted);
-}
-
 .desktop-nav,
 .nav-actions {
   display: flex;
@@ -229,16 +225,11 @@ section[id] {
 }
 
 .nav-student {
-  background: var(--accent);
-  color: white;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 15%);
+  color: var(--accent);
 }
 
-.nav-admin {
-  background: rgb(255 255 255 / 58%);
-  border: 1px solid var(--line);
-}
-
+.nav-actions a:hover,
+.nav-student[aria-current='page'],
 .nav-admin[aria-current='page'] {
   background: var(--soft);
   color: var(--accent);

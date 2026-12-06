@@ -25,7 +25,7 @@ LocalStorage 键为 `xiancunzhan.demo.v1`，快照包含 `version`、`fridges`�
 
 ## 第二阶段内容维护
 
-首页仍由 `src/pages/Home.tsx` 组装，原有入口及 `#service` 导航保留。问卷百分比与样本量、预算明细和情景假设统一维护在 `src/features/showcase/projectModel.ts`。首页测算只读取现有费率，经营后台继续从 LocalStorage 内的模拟订单统计。财务口径调整时应同步核对文档与测试。
+首页由 `src/pages/Home.tsx` 组装。`src/pages/Project.tsx` 提供独立的项目资料页面，旧首页的调研、预算与运营规划链接会跳转到资料页的对应章节。问卷百分比、样本量、预算明细和情景假设统一维护在 `src/features/showcase/projectModel.ts`。资料页测算只读取现有费率，经营后台从 LocalStorage 里的模拟订单统计。财务口径调整时应同步核对文档与测试。
 
 ## 第三阶段视觉维护
 
@@ -33,7 +33,7 @@ LocalStorage 键为 `xiancunzhan.demo.v1`，快照包含 `version`、`fridges`�
 
 ## 发布维护
 
-`main` 更新会触发 Pages 工作流。发布作业使用 `github-pages` 环境，完成后在公开 HTTPS 地址检查首页、入口脚本和图标。工作流的运行记录保留每次发布对应的提交。调整路径时保持 Vite 的 `/share-fridge/` 基础路径与 HashRouter 一致，并刷新三个入口进行检查。
+`main` 更新会触发 Pages 工作流。发布作业使用 `github-pages` 环境，完成后在公开 HTTPS 地址检查首页、入口脚本和图标。工作流的运行记录保留每次发布对应的提交。调整路径时保持 Vite 的 `/share-fridge/` 基础路径与 HashRouter 一致，并刷新首页、项目资料、学生端和管理后台进行检查。
 
 后续浏览器回归优先覆盖真实 iOS Safari、Android Chrome 和桌面 Firefox，再与 Chromium 的模拟移动视口结果对照。修改预约、维护或损坏数据恢复时，使用两个标签页确认另一端能立即看到更新。
 

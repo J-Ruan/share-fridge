@@ -1,12 +1,9 @@
 import {
   AlarmClock,
-  ArrowRight,
   Building2,
   ClipboardCheck,
   Clock3,
-  DoorOpen,
   MapPin,
-  PackageCheck,
   Refrigerator,
   Snowflake,
   SprayCan,
@@ -20,17 +17,17 @@ import { temperatureTargets } from '../../store/analytics'
 const problems = [
   {
     title: '宿舍空间有限',
-    text: '床位和收纳已经占用大部分空间，额外添置冰箱会增加用电与管理负担。',
+    text: '宿舍空间和用电条件限制了个人冰箱的使用。',
     icon: Building2,
   },
   {
     title: '临时需求难以满足',
-    text: '水果、饮品和活动食品在上课或活动前后需要短时冷藏。',
+    text: '买来的饮品和活动食品有时需要短时冷藏。',
     icon: Clock3,
   },
   {
     title: '个人购置成本较高',
-    text: '偶尔需要冷藏的学生也要承担购置、用电和搬运成本。',
+    text: '偶尔使用也要承担购置、用电和搬运成本。',
     icon: Wallet,
   },
 ]
@@ -43,18 +40,6 @@ const zones = [
     icon: Thermometer,
   },
   { label: '冷冻区', temperature: temperatureTargets.frozen, icon: Snowflake },
-]
-
-const steps = [
-  { title: '选择点位', text: '查看附近设备与空闲格。', icon: MapPin },
-  { title: '选择储物格', text: '按食品要求选冷藏或冷冻。', icon: Refrigerator },
-  { title: '确认预约', text: '选择时长并查看预计费用。', icon: ClipboardCheck },
-  { title: '放入食品', text: '密封包装并确认已存放。', icon: DoorOpen },
-  {
-    title: '按时取出',
-    text: '确认取出，结束订单并释放格口。',
-    icon: PackageCheck,
-  },
 ]
 
 const operations = [
@@ -116,7 +101,7 @@ export function ProjectOverview() {
         <header className="showcase-heading">
           <h2 id="intro-heading">为什么需要鲜存站</h2>
           <p>
-            校园里的冷藏需求常由一盒水果、一杯饮品或一次活动触发。鲜存站面向这些短时存放场景。
+            让每一份新鲜，都有妥善的归处。
           </p>
         </header>
         <div className="showcase-grid">
@@ -137,7 +122,7 @@ export function ProjectOverview() {
         <header className="showcase-heading">
           <h2 id="product-heading">产品设计</h2>
           <p>
-            冰箱分为冷藏、冷冻两个温区，独立格口用智能锁管理。学生取货后释放格口，后台可查看设备状态和模拟温度。
+            双温区分开控制，独立格口配备智能锁。
           </p>
         </header>
         <figure className="showcase-product">
@@ -166,6 +151,7 @@ export function ProjectOverview() {
             </div>
           ))}
         </figure>
+        <p className="project-equipment-dimensions">整机参考外廓 1,400 × 750 × 1,950 mm（宽 × 深 × 高）。</p>
         <div className="showcase-campus">
           <div>
             <h3>校园演示点位</h3>
@@ -186,35 +172,9 @@ export function ProjectOverview() {
   )
 }
 
-export function ServiceFlow() {
-  return (
-    <section className="showcase-service-flow" aria-labelledby="flow-heading">
-      <h3 id="flow-heading">服务流程</h3>
-      <ol className="showcase-flow">
-        {steps.map(({ title, text, icon: Icon }, index) => (
-          <li key={title}>
-            <span className="showcase-flow-icon">
-              <Icon size={23} aria-hidden="true" />
-            </span>
-            {index < steps.length - 1 && (
-              <ArrowRight
-                className="showcase-flow-arrow"
-                size={17}
-                aria-hidden="true"
-              />
-            )}
-            <h4>{title}</h4>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
 export function FuturePlans() {
   return (
-    <div className="showcase-band showcase-planning">
+    <div>
       <div className="home-container">
         <section
           id="operations"

@@ -16,6 +16,7 @@ beforeAll(async () => {
   // timing the integration assertions inside the test worker.
   await Promise.all([
     import('../pages/Home'),
+    import('../pages/Project'),
     import('../pages/Experience'),
     import('../pages/Admin'),
   ])
@@ -51,18 +52,50 @@ test('the project page labels the campus demo, equipment targets and budget assu
     ),
   )
 
-  expect(screen.getByRole('list', { name: '校园演示点位' })).toBeInTheDocument()
-  expect(
-    within(screen.getByRole('region', { name: '产品设计' })).getByText(
-      /设备设计目标/,
-    ),
-  ).toBeInTheDocument()
   const navigation = within(screen.getByRole('navigation', { name: '项目导航' }))
-  fireEvent.click(navigation.getByRole('link', { name: '项目资料' }))
+  const link = navigation.getByRole('link', { name: '项目资料' })
+  expect(link).toHaveAttribute('href', '/project')
+  await act(async () => fireEvent.click(link))
+  expect(await screen.findByRole('heading', { name: '项目资料' })).toBeVisible()
+  fireEvent.click(screen.getByText('项目背景与设备规格', { selector: 'summary' }))
+  expect(screen.getByRole('list', { name: '校园演示点位' })).toBeInTheDocument()
+  expect(within(screen.getByRole('region', { name: '产品设计' })).getByText(/设备设计目标/)).toBeInTheDocument()
+  fireEvent.click(screen.getByText('商业模式与预算', { selector: 'summary' }))
   expect(
     screen.getByRole('table', { name: /初始投资.*预算假设/ }),
   ).toBeInTheDocument()
   expect(screen.queryByText(/星河大学/)).not.toBeInTheDocument()
+})
+
+test.each([
+  ['market', '市场调研'],
+  ['business', '商业模式'],
+  ['budget', '成本预算'],
+  ['forecast', '收益预测'],
+  ['operations', '运营规划'],
+])('opens the right section of the standalone page from the old %s link', async (slug, label) => {
+  await act(async () =>
+    render(
+      <MemoryRouter initialEntries={['/#' + slug]}>
+        <App />
+      </MemoryRouter>,
+    ),
+  )
+  expect(await screen.findByRole('heading', { name: '项目资料' })).toBeVisible()
+  await waitFor(() => expect(screen.getByRole('region', { name: label })).toHaveFocus())
+})
+
+test('the original demo link opens the main booking entry', async () => {
+  await act(async () =>
+    render(
+      <MemoryRouter initialEntries={['/#demo']}>
+        <App />
+      </MemoryRouter>,
+    ),
+  )
+  const booking = await screen.findByRole('region', { name: '校园共享冰箱' })
+  expect(booking).toHaveFocus()
+  expect(within(booking).getByRole('link', { name: '体验预约' })).toBeVisible()
 })
 
 test('a student reservation appears in the admin order list after changing routes', async () => {

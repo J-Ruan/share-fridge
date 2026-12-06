@@ -4,14 +4,15 @@
 
 | 模块 | 实现 |
 | --- | --- |
-| 首页 | 背景、双温区冰箱热点、核心服务和演示入口。模拟调研、成本预算、收益预测和运营规划收在可展开的项目资料中 |
+| 首页 | 可交互的双温区冰箱图、三步使用流程和预约入口 |
+| 项目资料 | 独立页面包含项目背景、设备规格、模拟调研、成本预算、收益预测和运营规划，支持旧链接直达相应章节 |
 | 学生端 | 按温区比较点位余量，选格后核对格口、时长和模拟费用。支持预约、链接打开订单、确认存放、取出和历史订单 |
 | 管理后台 | 移动端模块切换、待处理异常和最近订单、设备与格口维护、模拟温度趋势和复检恢复、经营统计和演示控制 |
 | 统一数据 | 3 个校园演示点位，合计 3 台冰箱和 60 个格口。v1 LocalStorage 快照、数据校验和重置、同页通知与跨标签页同步 |
 
 ## 技术与规则
 
-React 19、TypeScript 5.9、Vite 7、Tailwind CSS 4、React Router 7 的 HashRouter、Lucide React 和 LocalStorage。Vitest 与 React Testing Library 用于自动化业务与交互测试。三个入口在 `/share-fridge/` 下共用同一静态入口。
+React 19、TypeScript 5.9、Vite 7、Tailwind CSS 4、React Router 7 的 HashRouter、Lucide React 和 LocalStorage。Vitest 与 React Testing Library 用于自动化业务与交互测试。四个页面在 `/share-fridge/` 下共用同一静态入口。
 
 冷藏每小时 1 元，冷冻每小时 1.5 元，时长为 1 至 24 的整数小时。预约锁定格口，确认存放后变为使用中，取出完成后释放格口。维护格禁止预约。模拟温度异常时，受影响设备保持已有订单并暂停新预约，复检后解除温度暂停。格口有关联订单时，后台不能通过维护操作释放格口。
 
@@ -44,6 +45,8 @@ React 19、TypeScript 5.9、Vite 7、Tailwind CSS 4、React Router 7 的 HashRou
 | 工作流 | actionlint 验证通过。公开发布结果见 [GitHub Actions](https://github.com/J-Ruan/share-fridge/actions/workflows/deploy.yml) |
 
 本轮交互升级通过 TypeScript、ESLint、43 项自动化测试和生产构建。新增覆盖首页热点与资料折叠、点位和订单链接、预约摘要、暂停与复检恢复，以及不同标签页之间的复检冲突。
+
+全站精简版通过 TypeScript、ESLint、55 项自动化测试和生产构建。项目资料使用独立页面，并保留旧链接的跳转和键盘焦点恢复。学生端顶部可直接处理最先到期的有效订单，管理总览保留待处理异常和最近三笔模拟订单，统计移至经营数据。
 
 ## 使用限制
 

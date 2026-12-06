@@ -4,8 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
-  MapPin,
-  Refrigerator,
   Snowflake,
   Thermometer,
   Wrench,
@@ -16,7 +14,6 @@ import {
   orderLabels,
   slotCounts,
   statusLabels,
-  temperatureTargets,
   temperatures,
   typeLabels,
 } from '../../store'
@@ -56,8 +53,6 @@ function Filter({
 }
 const fridgeOptions = (state: DemoState): [string, string][] =>
   state.fridges.map((f) => [f.id, f.id + ' · ' + f.location])
-const number = (n: number) => String(n).padStart(2, '0')
-
 function Pagination({
   total,
   page,
@@ -108,112 +103,89 @@ export function Devices({
   showSlots: (id: string) => void
 }) {
   return (
-    <div className="ad-device-list">
-      {state.fridges.map((f) => {
-        const slots = state.slots.filter((s) => s.fridgeId === f.id)
-        const counts = slotCounts(slots)
-        const readings = temperatures(f)
-        const current = readings[readings.length - 1]
-        const action = f.maintenance ? '结束设备维护' : '模拟设备维护'
-        return (
-          <Panel
-            title={f.location}
-            key={f.id}
-            className="ad-device"
-            aside={
-              <span
-                className={
-                  'ad-live ' + (f.maintenance || f.anomaly ? 'warn' : '')
-                }
-              >
-                {f.maintenance ? '维护中' : f.anomaly ? '模拟温度异常' : '正常运行'}
-              </span>
-            }
-          >
-            <div className="ad-device-info">
-              <span className="ad-station-icon">
-                <Refrigerator size={24} />
-              </span>
-              <div>
-                <strong>共享冰箱 {f.id}</strong>
-                <small>
-                  <MapPin size={12} />
-                  {CAMPUS_DEMO_LABEL}
-                </small>
-              </div>
-            </div>
-            <div className="ad-temp-pair">
-              <div>
-                <span>
-                  <Thermometer size={15} /> 冷藏模拟温度
-                </span>
-                <strong>{current.chilled}℃</strong>
-              </div>
-              <div>
-                <span>
-                  <Snowflake size={15} /> 冷冻模拟温度
-                </span>
-                <strong>{current.frozen}℃</strong>
-              </div>
-            </div>
-            <div className="ad-locker-mini" role="group" aria-label={f.id + ' 储物格状态图'}>
-              {slots.map((s) => (
+    <section aria-labelledby="ad-devices-heading">
+      <div className="ad-device-head">
+        <h2 id="ad-devices-heading">{CAMPUS_DEMO_LABEL}</h2>
+        <span>{state.fridges.length} 台 · {state.slots.length} 格</span>
+      </div>
+      <div className="ad-device-list">
+        {state.fridges.map((f) => {
+          const slots = state.slots.filter((s) => s.fridgeId === f.id)
+          const counts = slotCounts(slots)
+          const readings = temperatures(f)
+          const current = readings[readings.length - 1]
+          const action = f.maintenance ? '结束设备维护' : '模拟设备维护'
+          return (
+            <Panel
+              title={`${f.location} · ${f.id}`}
+              key={f.id}
+              className="ad-device"
+              aside={
                 <span
-                  className={'ad-cell-' + s.status}
-                  title={
-                    s.id +
-                    ' · ' +
-                    typeLabels[s.type] +
-                    ' · ' +
-                    statusLabels[s.status]
+                  className={
+                    'ad-live ' + (f.maintenance || f.anomaly ? 'warn' : '')
                   }
-                  key={s.id}
                 >
-                  {number(s.number)}
+                  {f.maintenance ? '维护中' : f.anomaly ? '模拟温度异常' : '正常运行'}
                 </span>
-              ))}
-            </div>
-            <div className="ad-device-counts">
-              {(['free', 'reserved', 'occupied', 'maintenance'] as const).map(
-                (status) => (
-                  <div key={status}>
-                    <Status status={status} />
-                    <b>{counts[status]}</b>
-                  </div>
-                ),
-              )}
-            </div>
-            <div className="ad-row-actions">
-              <button className="ad-btn" onClick={() => showSlots(f.id)}>
-                查看储物格
-              </button>
-              <button
-                className="ad-btn soft"
-                onClick={() =>
-                  confirm({
-                    title: action,
-                    description: f.maintenance
-                      ? '恢复设备 ' +
-                        f.id +
-                        ' 的预约服务，独立维护的储物格将继续保留维护状态。'
-                      : '将设备 ' +
-                        f.id +
-                        ' 暂停预约，已有订单仍可在学生端办理取出。',
-                    label: f.maintenance ? '确认恢复' : '确认维护',
-                    perform: () =>
-                      actions.setDeviceMaintenance(f.id, !f.maintenance),
-                    success: '设备状态已更新',
-                  })
-                }
-              >
-                <Wrench size={13} />
-                {action}
-              </button>
-            </div>
-          </Panel>
-        )
-      })}
-    </div>
+              }
+            >
+              <div className="ad-temp-pair">
+                <div>
+                  <span>
+                    <Thermometer size={15} /> 冷藏模拟温度
+                  </span>
+                  <strong>{current.chilled}℃</strong>
+                </div>
+                <div>
+                  <span>
+                    <Snowflake size={15} /> 冷冻模拟温度
+                  </span>
+                  <strong>{current.frozen}℃</strong>
+                </div>
+              </div>
+              <div className="ad-device-counts">
+                {(['free', 'reserved', 'occupied', 'maintenance'] as const).map(
+                  (status) => (
+                    <div key={status}>
+                      <Status status={status} />
+                      <b>{counts[status]}</b>
+                    </div>
+                  ),
+                )}
+              </div>
+              <div className="ad-row-actions">
+                <button className="ad-btn" onClick={() => showSlots(f.id)}>
+                  查看储物格
+                </button>
+                <button
+                  className="ad-btn soft"
+                  onClick={() =>
+                    confirm({
+                      title: action,
+                      description: f.maintenance
+                        ? '恢复设备 ' +
+                          f.id +
+                          ' 的预约服务，独立维护的储物格将继续保留维护状态。'
+                        : '将设备 ' +
+                          f.id +
+                          ' 暂停预约，已有订单仍可在学生端办理取出。',
+                      label: f.maintenance ? '确认恢复' : '确认维护',
+                      perform: () =>
+                        actions.setDeviceMaintenance(f.id, !f.maintenance),
+                      success: '设备状态已更新',
+                    })
+                  }
+                >
+                  <Wrench size={13} />
+                  {action}
+                </button>
+              </div>
+            </Panel>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
@@ -281,10 +253,7 @@ export function Slots({
   }
 
   return (
-    <Panel
-      title="储物格清单"
-      aside={<span className="ad-meta">共 {state.slots.length} 格</span>}
-    >
+    <Panel title="储物格清单">
       <div className="ad-filters">
         <Filter
           label="冰箱编号"
@@ -436,10 +405,7 @@ export function Orders({
   const size = 12,
     page = Math.min(p, Math.max(1, Math.ceil(selected.length / size)))
   return (
-    <Panel
-      title="模拟订单清单"
-      aside={<span className="ad-meta">共 {state.orders.length} 笔</span>}
-    >
+    <Panel title="模拟订单清单">
       <div className="ad-filters">
         <Filter
           label="订单状态"
@@ -579,12 +545,6 @@ export function Temperature({
   const now = Date.now()
   return (
     <>
-      <p className="ad-note">
-        <Thermometer size={16} />
-        模拟温度由演示模型生成。设备设计目标：冷藏 {
-          temperatureTargets.chilled
-        }℃，冷冻 {temperatureTargets.frozen}℃。
-      </p>
       <div className="ad-filters">
         <Filter
           label="冰箱编号"
@@ -641,7 +601,18 @@ export function Temperature({
               {f.anomaly && (
                 <p className="ad-alert ad-alert-with-copy">
                   <CircleAlert size={16} aria-hidden="true" />
-                  <span>双温区因模拟温度异常暂停新预约，已存放订单仍可取件。</span>
+                  <span>
+                    已暂停新预约，已存放订单可取件。
+                    <span className="ad-temp-marker-label">
+                      {f.anomalyStartedAt === undefined ? '异常开始时间未记录' : (
+                        <>
+                          异常开始 {time(f.anomalyStartedAt)}
+                          {(f.anomalyStartedAt < values[0].timestamp ||
+                            f.anomalyStartedAt > latest.timestamp) && '（图表范围外）'}
+                        </>
+                      )}
+                    </span>
+                  </span>
                 </p>
               )}
               <div className="ad-row-actions">

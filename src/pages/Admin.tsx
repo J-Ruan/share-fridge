@@ -2,22 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Activity,
-  BookOpenCheck,
-  Building2,
   ChartNoAxesCombined,
   CheckCircle2,
   ClipboardList,
-  Database,
-  FlaskConical,
   Grid2X2,
   LayoutDashboard,
   LoaderCircle,
-  PanelLeft,
   Refrigerator,
   Settings2,
   X,
 } from 'lucide-react'
-import { actions, CAMPUS_DEMO_LABEL, useFridgeStore } from '../store'
+import { actions, useFridgeStore } from '../store'
 import { Business, Overview } from '../features/admin/Reports'
 import {
   Devices,
@@ -36,43 +31,36 @@ const sections = [
     id: 'overview',
     label: '运营总览',
     icon: LayoutDashboard,
-    detail: '掌握校园设备、储物格与订单的最新动态。',
   },
   {
     id: 'devices',
     label: '设备管理',
     icon: Refrigerator,
-    detail: '查看各点位的设备状态，管理模拟维护。',
   },
   {
     id: 'slots',
     label: '储物格管理',
     icon: Grid2X2,
-    detail: '按设备、类型和状态查找储物格，查看预约与维护情况。',
   },
   {
     id: 'orders',
     label: '订单管理',
     icon: ClipboardList,
-    detail: '查看校园全部模拟订单，核对费用与异常记录。',
   },
   {
     id: 'temperature',
     label: '温度监控',
     icon: Activity,
-    detail: '核对模拟温度趋势，处理异常和预约暂停。',
   },
   {
     id: 'analytics',
     label: '经营数据',
     icon: ChartNoAxesCombined,
-    detail: '查看模拟收入、订单量和存储需求。',
   },
   {
     id: 'controls',
     label: '演示控制',
     icon: Settings2,
-    detail: '备份、恢复与管理当前浏览器内的演示数据。',
   },
 ] as const
 
@@ -152,16 +140,8 @@ export default function Admin() {
   return (
     <div className="ad-app">
       <div className="ad-shell">
-        <aside className="ad-sidebar ui-glass">
-          <div className="ad-workspace">
-            <span className="ad-workspace-icon">
-              <PanelLeft size={20} />
-            </span>
-            <div>
-              <strong>运营工作台</strong>
-              <span>鲜存站管理后台</span>
-            </div>
-          </div>
+        <aside className="ad-sidebar">
+          <strong className="ad-workspace">管理后台</strong>
           <nav aria-label="后台导航">
             {sections.map((item) => (
               <button
@@ -174,27 +154,15 @@ export default function Admin() {
                 aria-current={view === item.id ? 'page' : undefined}
                 onClick={() => navigate(item.id)}
               >
-                <item.icon size={18} strokeWidth={1.7} />
+                <item.icon size={18} strokeWidth={1.7} aria-hidden="true" />
                 {item.label}
               </button>
             ))}
           </nav>
-          <div className="ad-side-bottom">
-            <div>
-              <Building2 size={16} />
-              <strong>{CAMPUS_DEMO_LABEL}</strong>
-            </div>
-            <span>演示环境</span>
-          </div>
         </aside>
         <main className="ad-main">
-          <div className="ad-toolbar ui-glass">
-            <div className="ad-crumb">
-              <BookOpenCheck size={15} />
-              <span>运营工作台</span>
-              <span aria-hidden="true">/</span>
-              <strong>{current.label}</strong>
-            </div>
+          <header className="ad-toolbar">
+            <h1>{current.label}</h1>
             <select
               className="ad-mobile-switcher"
               aria-label="切换后台模块"
@@ -207,18 +175,9 @@ export default function Admin() {
                 </option>
               ))}
             </select>
-            <span className="ad-simulation">
-              <FlaskConical size={14} />
-              模拟数据
-            </span>
-          </div>
-          <div className="ad-page-title">
-            <div>
-              <h1>{current.label}</h1>
-              <p>{current.detail}</p>
-            </div>
-          </div>
-          <div key={view} className="ad-content ui-enter">
+            <span className="ad-simulation">模拟数据</span>
+          </header>
+          <div key={view} className="ad-content">
             {orderId && !order && (
               <div className="ad-note" role="status">
                 当前浏览器找不到这条模拟订单。
@@ -271,10 +230,6 @@ export default function Admin() {
             {view === 'controls' && (
               <Controls state={state} confirm={confirm} notify={setToast} />
             )}
-          </div>
-          <div className="ad-source">
-            <Database size={13} />
-            模拟业务数据保存在当前浏览器，并与学生端同步。
           </div>
         </main>
       </div>
@@ -333,7 +288,7 @@ export default function Admin() {
         </Modal>
       )}
       {toast && (
-        <div className="ad-toast ui-glass ui-enter" role="status">
+        <div className="ad-toast ui-enter" role="status">
           <CheckCircle2 size={17} />
           {toast}
           <button
