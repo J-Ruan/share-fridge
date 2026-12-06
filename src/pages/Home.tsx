@@ -61,8 +61,10 @@ export default function Home() {
       '.showcase-section, .showcase-service-flow, .home-materials > header, .home-footer',
     )
     for (const module of modules) {
-      // Animate the heading of a long module to avoid moving its entire table or grid.
-      const target = module.matches('.home-services') || module.clientHeight > viewportHeight * 0.72
+      const keepTogether = module.querySelector('table, figure, .showcase-bars')
+      const useHeading = !keepTogether &&
+        (module.matches('.home-services') || module.clientHeight > viewportHeight * 0.72)
+      const target = useHeading
         ? module.querySelector(':scope > .showcase-heading, :scope > .showcase-demo-panel, :scope > h3')
         : module
       if (!target || target.getBoundingClientRect().top < viewportHeight) continue
