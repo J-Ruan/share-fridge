@@ -14,7 +14,7 @@ const suitableFor = {
 }
 
 export default function FridgeExplorer() {
-  const [active, setActive] = useState<(typeof hotspots)[number]['id']>('chilled')
+  const [active, setActive] = useState<(typeof hotspots)[number]['id'] | null>(null)
 
   return (
     <div className="home-hero-stage">
@@ -35,7 +35,7 @@ export default function FridgeExplorer() {
               className={`home-hotspot home-hotspot-${id}`}
               aria-controls="fridge-explorer-info"
               aria-pressed={active === id}
-              onClick={() => setActive(id)}
+              onClick={() => setActive(active === id ? null : id)}
             >
               <Icon size={15} aria-hidden="true" />
               {label}
@@ -44,11 +44,13 @@ export default function FridgeExplorer() {
         </div>
       </figure>
       <div
-        className="home-hotspot-info ui-glass"
+        className="home-hotspot-info"
         id="fridge-explorer-info"
         role="status"
       >
-        {active === 'locker' ? (
+        {active === null ? (
+          <p>点选温区或格口查看说明</p>
+        ) : active === 'locker' ? (
           <>
             <strong>单格参考净尺寸 230 × 340 × 240 mm</strong>
             <p>整机参考外廓 1,400 × 750 × 1,950 mm（宽 × 深 × 高）。</p>

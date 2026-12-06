@@ -25,6 +25,7 @@ function focusSection(section: HTMLElement) {
 
 export default function Navigation() {
   const { pathname, hash } = useLocation()
+  const studentLabel = pathname === '/' ? '模拟预约储物格' : '学生端体验'
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -86,7 +87,7 @@ export default function Navigation() {
         }
       }}
     >
-      {label}
+      {pathname === '/' && url === '/#demo' ? '预约演示说明' : label}
     </Link>
   ))
   return (
@@ -115,7 +116,7 @@ export default function Navigation() {
             }
             to="/experience"
           >
-            学生端体验 <ArrowUpRight size={15} />
+            {studentLabel} <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
           <Link
             className="nav-admin"
@@ -151,7 +152,7 @@ export default function Navigation() {
             to="/experience"
             onClick={() => setOpen(false)}
           >
-            学生端体验
+            {studentLabel}
           </Link>
           <Link
             aria-current={pathname === '/admin' ? 'page' : undefined}

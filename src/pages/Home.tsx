@@ -41,17 +41,16 @@ export default function Home() {
       <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-container home-hero-layout">
           <div className="home-hero-copy">
-            <span className="home-badge">{CAMPUS_DEMO_LABEL}</span>
             <h1 id="home-heading">
-              <span>让每一份新鲜，</span>{' '}
-              <span>都有妥善的归处。</span>
+              校园共享冰箱，
+              <span>按小时预约冷藏或冷冻格</span>
             </h1>
             <p className="home-intro">
-              鲜存站是面向校园的共享冰箱服务方案，为宿舍空间有限的学生提供按需预约的冷藏与冷冻储物格。
+              帮宿舍空间有限的学生临时存放食品。
             </p>
             <div className="home-actions">
               <Link className="ui-button ui-primary" to="/experience">
-                体验学生端 <ArrowRight size={17} aria-hidden="true" />
+                模拟预约储物格 <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Link className="ui-button" to="/admin">
                 查看管理后台
@@ -93,7 +92,7 @@ export default function Home() {
           </div>
           <div className="home-actions">
             <Link className="ui-button ui-primary" to="/experience">
-              体验学生端 <ArrowRight size={17} aria-hidden="true" />
+              模拟预约储物格 <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <Link className="ui-button" to="/admin">
               查看管理后台

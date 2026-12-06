@@ -31,49 +31,32 @@
   min-width: 0;
 }
 
-.home-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #3c6559;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.065em;
-}
-
-.home-badge::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-inline: 3px;
-  border-radius: 50%;
-  background: #3d7a66;
-  box-shadow: 0 0 0 4px #e2efea;
-}
-
 .home-hero h1 {
   color: #172e29;
-  font-size: clamp(38px, 4.65vw, 72px);
-  font-weight: 820;
-  letter-spacing: -0.075em;
-  line-height: 1.16;
-  margin: 21px 0 23px;
+  font-size: clamp(38px, 4.65vw, 66px);
+  font-weight: 780;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  margin: 0 0 18px;
 }
 
 .home-hero h1 span {
   display: block;
-  white-space: nowrap;
-}
-
-.home-hero h1 span + span {
+  margin-top: 8px;
   color: #306352;
+  font-size: 0.57em;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
 .home-intro {
   max-width: 26em;
   color: #4b625c;
   font-size: clamp(16px, 1.35vw, 19px);
-  line-height: 1.85;
+  line-height: 1.7;
+  text-wrap: balance;
 }
 
 .home-actions {
@@ -178,11 +161,8 @@
 }
 
 .home-hotspot-info {
-  position: relative;
-  min-height: 109px;
-  margin: -11px clamp(8px, 2.7vw, 36px) 0;
-  padding: 13px clamp(12px, 2vw, 22px);
-  border-radius: 19px;
+  margin: 12px 0 0;
+  padding-inline: clamp(6px, 1.4vw, 20px);
 }
 
 .home-hotspot-info strong {
@@ -194,10 +174,15 @@
 }
 
 .home-hotspot-info p {
-  margin: 5px 0 0;
+  margin: 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
+}
+
+.home-hotspot-info strong + p,
+.home-hotspot-info p + p {
+  margin-top: 4px;
 }
 
 .home-materials {
@@ -365,14 +350,8 @@
   }
 
   .home-hero h1 {
-    font-size: clamp(35px, 10.15vw, 52px);
-    margin-block: 18px 16px;
-  }
-
-  .home-hotspot-info {
-    min-height: 137px;
-    margin-top: -5px;
-    border-radius: 16px;
+    font-size: clamp(33px, 9.5vw, 52px);
+    margin-bottom: 14px;
   }
 
   .home-product-photo figcaption {
@@ -380,7 +359,7 @@
     padding: 3px 5px;
     border-radius: 5px;
     background: rgb(239 249 244 / 0.88);
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 0;
   }
 
@@ -416,9 +395,5 @@
 
   .home-actions .ui-button {
     padding-inline: 14px;
-  }
-
-  .home-hotspot-info {
-    margin-inline: 7px;
   }
 }

@@ -11,6 +11,12 @@ test('refrigerator hotspots explain each storage option and the reference dimens
   const locker = hotspots.getByRole('button', { name: '独立格口' })
   const description = screen.getByRole('status')
 
+  expect(chilled).toHaveAttribute('aria-pressed', 'false')
+  expect(frozen).toHaveAttribute('aria-pressed', 'false')
+  expect(locker).toHaveAttribute('aria-pressed', 'false')
+  expect(description).toHaveTextContent('点选温区或格口查看说明')
+  expect(description).not.toHaveTextContent('设备设计目标')
+  fireEvent.click(chilled)
   expect(chilled).toHaveAttribute('aria-pressed', 'true')
   expect(description).toHaveTextContent('设备设计目标 4℃')
   fireEvent.click(frozen)
@@ -21,6 +27,9 @@ test('refrigerator hotspots explain each storage option and the reference dimens
   fireEvent.click(locker)
   expect(description).toHaveTextContent('单格参考净尺寸 230 × 340 × 240 mm')
   expect(description).toHaveTextContent('整机参考外廓 1,400 × 750 × 1,950 mm')
+  fireEvent.click(locker)
+  expect(locker).toHaveAttribute('aria-pressed', 'false')
+  expect(description).toHaveTextContent('点选温区或格口查看说明')
 })
 
 test('project data disclosures keep simulated reports out of the initial reading flow', () => {
