@@ -26,19 +26,17 @@ test('moves focus to the selected project section from the mobile menu', () => {
   expect(section).toHaveFocus()
 })
 
-test('opens project materials before focusing a previously shared market link', () => {
+test('focuses the market section from a direct project materials link', () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-  const { container } = render(
+  render(
     <MemoryRouter initialEntries={['/#market']}>
       <Navigation />
-      <details>
-        <summary>项目资料</summary>
+      <section id="materials" aria-label="项目资料">
         <section id="market" aria-label="市场调研" />
-      </details>
+      </section>
     </MemoryRouter>,
   )
 
-  expect(container.querySelector('details')).toHaveAttribute('open')
   expect(screen.getByRole('region', { name: '市场调研' })).toHaveFocus()
 })
 

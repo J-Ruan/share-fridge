@@ -8,7 +8,7 @@
 
 | 页面 | GitHub Pages 路径 | 功能 |
 | --- | --- | --- |
-| 首页 | [项目展示](https://j-ruan.github.io/share-fridge/) | 可交互的冰箱示意、服务流程，以及可展开的调研、预算和运营资料 |
+| 首页 | [项目展示](https://j-ruan.github.io/share-fridge/) | 可交互的冰箱示意、服务流程，以及完整展示的调研、预算和运营资料 |
 | 学生端 | [预约体验](https://j-ruan.github.io/share-fridge/#/experience) | 按温区看各点位余量、选格、估价、预约、存放、取出和查看订单 |
 | 管理后台 | [运营总览](https://j-ruan.github.io/share-fridge/#/admin) | 订单和格口管理、模拟温度异常及复检、经营统计、JSON 导出和重置 |
 

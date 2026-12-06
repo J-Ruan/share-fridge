@@ -11,14 +11,6 @@ const sections = [
 const studentLabel = '模拟预约储物格'
 
 function focusSection(section: HTMLElement) {
-  const disclosure = section.closest('details')
-  if (disclosure) disclosure.open = true
-  if (disclosure === section) {
-    const summary = disclosure.querySelector('summary')
-    summary?.focus({ preventScroll: true })
-    section.scrollIntoView?.()
-    return
-  }
   section.tabIndex = -1
   section.focus({ preventScroll: true })
   section.scrollIntoView?.()

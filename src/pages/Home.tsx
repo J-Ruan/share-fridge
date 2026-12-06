@@ -1,4 +1,4 @@
-import { ArrowRight, Box, ChevronDown, Clock3, Snowflake, Thermometer } from 'lucide-react'
+import { ArrowRight, Box, Clock3, Snowflake, Thermometer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import BusinessSections from '../features/showcase/BusinessSections'
 import FridgeExplorer from '../features/showcase/FridgeExplorer'
@@ -100,14 +100,10 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <details className="home-materials" id="materials">
-        <summary className="home-container home-materials-summary" aria-labelledby="materials-label">
-          <span>
-            <strong id="materials-label">项目资料</strong>
-            <small>市场调研、商业模式、预算与运营规划</small>
-          </span>
-          <ChevronDown size={22} aria-hidden="true" />
-        </summary>
+      <section className="home-materials" id="materials" aria-labelledby="materials-label">
+        <header className="home-container home-materials-heading">
+          <h2 id="materials-label">项目资料</h2>
+        </header>
         <nav className="home-container home-materials-links" aria-label="项目资料导航">
           <Link to="/#market">市场调研</Link>
           <Link to="/#business">商业模式</Link>
@@ -118,7 +114,7 @@ export default function Home() {
         <MarketSections />
         <BusinessSections />
         <FuturePlans />
-      </details>
+      </section>
       <footer className="home-container home-footer">
         <strong>鲜存站 · XianCunZhan</strong>
         <span>课程项目原型 · 设备与订单均为模拟数据</span>
