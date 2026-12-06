@@ -9,15 +9,15 @@ const hotspots = [
 ] as const
 
 const suitableFor = {
-  chilled: '需冷藏的饮品、乳制品',
-  frozen: '速冻食品、冰品',
+  chilled: '按食品标签选择冷藏，适合需要冷藏的乳制品、饮料和切好的水果。',
+  frozen: '按食品标签选择冷冻，适合需保持冷冻的速冻食品、肉类和冰品。',
 }
 
 export default function FridgeExplorer() {
   const [active, setActive] = useState<(typeof hotspots)[number]['id']>('chilled')
 
   return (
-    <section className="home-hero-stage" id="product" aria-label="双温区冰箱">
+    <div className="home-hero-stage">
       <figure className="home-product-photo">
         <img
           width="1400"
@@ -26,6 +26,7 @@ export default function FridgeExplorer() {
           alt="一台白色共享冰箱概念机，前面有二十个编号格口"
           fetchPriority="high"
         />
+        <figcaption>共享冰箱概念图</figcaption>
         <div role="group" aria-label="探索冰箱结构">
           {hotspots.map(({ id, label, icon: Icon }) => (
             <button
@@ -42,22 +43,26 @@ export default function FridgeExplorer() {
           ))}
         </div>
       </figure>
-      <p
-        className="home-hotspot-info"
+      <div
+        className="home-hotspot-info ui-glass"
         id="fridge-explorer-info"
         role="status"
       >
         {active === 'locker' ? (
-          <strong>单格参考净尺寸 230 × 340 × 240 mm</strong>
+          <>
+            <strong>单格参考净尺寸 230 × 340 × 240 mm</strong>
+            <p>整机参考外廓 1,400 × 750 × 1,950 mm（宽 × 深 × 高）。</p>
+            <p>适合尺寸允许的密封容器，存放前应根据食品标签选择温区。</p>
+          </>
         ) : (
           <>
             <strong>
               设备设计目标 {String(temperatureTargets[active]).replace('-', '−')}℃
             </strong>
-            {' · '}{suitableFor[active]}
+            <p>{suitableFor[active]}</p>
           </>
         )}
-      </p>
-    </section>
+      </div>
+    </div>
   )
 }

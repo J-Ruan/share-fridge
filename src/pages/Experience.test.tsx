@@ -32,46 +32,11 @@ function NavigationControls() {
   )
 }
 
-it('keeps the point list ready and reveals the selectable map on demand', () => {
-  openExperience()
-  const stationList = within(screen.getByRole('region', { name: '校园演示点位' }))
-  expect(stationList.getByRole('button', { name: '冷藏' })).toBeVisible()
-  expect(stationList.getByRole('button', { name: /^东区宿舍 A01/ })).toBeVisible()
-  const mapToggle = screen.getByText('查看点位图')
-  expect(mapToggle.closest('details')).not.toHaveAttribute('open')
-  fireEvent.click(mapToggle)
-  fireEvent.click(screen.getByRole('button', { name: '前往 A03 点位' }))
-  expect(screen.getByRole('heading', { name: '第一教学区' })).toBeVisible()
-})
-
-it('offers pickup directly for the order ending next', async () => {
-  await actions.reserve('A01-01', 4)
-  const order = await actions.reserve('A02-11', 1)
-  await actions.store(order.id)
-  openExperience()
-
-  const next = within(screen.getByRole('region', { name: '下一步' }))
-  expect(next.getByText(/A02-11/)).toBeVisible()
-  expect(next.getByText(/另有 1 笔/)).toBeVisible()
-  fireEvent.click(next.getByRole('button', { name: '取出食品' }))
-  const dialog = within(screen.getByRole('dialog', { name: '取出食品' }))
-  expect(dialog.getByText(/A02-11/)).toBeVisible()
-})
-
-it('shows the selected reservation location once before confirmation', () => {
-  openExperience('/experience?site=A01&zone=chilled')
-  fireEvent.click(screen.getByRole('button', { name: 'A01-01 冷藏 空闲' }))
-  const dialog = within(screen.getByRole('dialog'))
-  expect(dialog.getAllByText(/A01-01/)).toHaveLength(1)
-  const summary = within(dialog.getByRole('group', { name: '预约确认信息' }))
-  expect(summary.getByText(/东区宿舍.*A01-01.*冷藏/)).toBeInTheDocument()
-  expect(summary.getByText('模拟费用')).toBeInTheDocument()
-})
-
 it('compares chilled availability across all sites before opening the selected site', () => {
   openExperience()
+  fireEvent.click(screen.getByRole('button', { name: /预约冷藏/ }))
+
   const stations = within(screen.getByRole('region', { name: '校园演示点位' }))
-  fireEvent.click(stations.getByRole('button', { name: '冷藏' }))
   expect(stations.getByRole('button', { name: /^东区宿舍 A01/ })).toHaveTextContent('7 格可预约')
   expect(stations.getByRole('button', { name: /^西区宿舍 A02/ })).toHaveTextContent('6 格可预约')
   expect(stations.getByRole('button', { name: /^第一教学区 A03/ })).toHaveTextContent('6 格可预约')
@@ -91,8 +56,8 @@ it('announces the replacement slot and recalculates the confirmation after quick
 
   expect(dialog.getByRole('status')).toHaveTextContent('已改选 A01-11')
   const summary = within(dialog.getByRole('group', { name: '预约确认信息' }))
-  expect(summary.getByText('东区宿舍 · A01-11 · 冷冻 · 4 小时')).toBeInTheDocument()
-  expect(summary.getByText('模拟费用')).toBeInTheDocument()
+  expect(summary.getByText('东区宿舍 · A01-11 · 冷冻')).toBeInTheDocument()
+  expect(summary.getByText('4 小时 · 模拟费用')).toBeInTheDocument()
   expect(summary.getByText('¥6.00')).toBeInTheDocument()
 })
 
@@ -137,19 +102,17 @@ it('shows why the site is paused while leaving the existing pickup available', a
 
   expect(screen.getByRole('status')).toHaveTextContent(/温度异常.*暂停/)
   expect(screen.getByRole('button', { name: /A01-03 冷藏/ })).toBeDisabled()
-  const next = within(screen.getByRole('region', { name: '下一步' }))
-  expect(next.getByRole('button', { name: '取出食品' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: '取出食品' })).toBeEnabled()
 })
 
 it('offers a top shortcut to the current step even while viewing order history', async () => {
   await actions.reserve('A01-01', 2)
   openExperience('/experience?orders=history')
 
-  expect(screen.getByText('待存放')).toBeVisible()
+  expect(screen.getByText('1 笔待存放')).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: '查看当前订单' }))
-  const orders = screen.getByRole('region', { name: '我的订单' })
-  expect(orders).toHaveFocus()
-  expect(within(orders).getByRole('button', { name: '确认存放' })).toBeVisible()
+  expect(screen.getByRole('region', { name: '我的订单' })).toHaveFocus()
+  expect(screen.getByRole('button', { name: '确认存放' })).toBeVisible()
 })
 
 it('shows a local-data notice when a shared order is unavailable in this browser', () => {

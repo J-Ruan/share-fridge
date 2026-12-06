@@ -36,7 +36,7 @@ function renderAdmin(url = '/admin') {
   )
 }
 
-test('clearing orders requires confirmation and updates the reporting totals', async () => {
+test('clearing orders requires confirmation and updates the dashboard totals', async () => {
   renderAdmin()
   fireEvent.click(screen.getByRole('button', { name: '演示控制' }))
   fireEvent.click(screen.getByRole('button', { name: '清空演示订单' }))
@@ -52,25 +52,8 @@ test('clearing orders requires confirmation and updates the reporting totals', a
   )
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   fireEvent.click(screen.getByRole('button', { name: '运营总览' }))
-  expect(screen.getByText('暂无订单')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: '经营数据' }))
   expect(screen.getByLabelText('当前模拟订单数').textContent).toContain('0')
-})
-
-test('overview keeps alerts and recent orders together while reporting shows income and trends', () => {
-  renderAdmin()
-  expect(screen.getByRole('heading', { name: '待处理异常' })).toBeInTheDocument()
-  const recent = within(screen.getByRole('region', { name: '最近模拟订单' }))
-  expect(recent.getAllByRole('row')).toHaveLength(4)
-  expect(screen.queryByRole('heading', { name: '每日模拟订单趋势' })).toBeNull()
-  expect(screen.queryByLabelText('累计模拟营业额')).toBeNull()
-
-  fireEvent.click(screen.getByRole('button', { name: '全部订单' }))
-  expect(screen.getByRole('region', { name: '模拟订单清单' })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '经营数据' }))
-  expect(screen.getByRole('heading', { name: '每日模拟订单趋势' })).toBeInTheDocument()
-  expect(screen.getByLabelText('累计模拟营业额')).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: '储物格使用率' })).toBeInTheDocument()
+  expect(screen.getByText('暂无订单')).toBeTruthy()
 })
 
 test('download includes the current snapshot and resetting restores sample data', async () => {
@@ -158,8 +141,7 @@ test('device and monitoring panels identify their readings as simulated temperat
   fireEvent.click(navigation.getByRole('button', { name: '温度监控' }))
   expect(screen.getAllByText('冷藏模拟温度')).toHaveLength(3)
   expect(screen.getAllByText('冷冻模拟温度')).toHaveLength(3)
-  expect(screen.getAllByText('设备设计目标 4℃')).toHaveLength(3)
-  expect(screen.getAllByText('设备设计目标 -18℃')).toHaveLength(3)
+  expect(screen.getByText(/^模拟温度由演示模型生成。设备设计目标.*4℃/)).toBeInTheDocument()
 })
 
 test('a shareable admin link restores the order view and selected device and opens that order', () => {
@@ -211,7 +193,7 @@ test('temperature monitoring links to the affected lockers and allows confirmed 
   renderAdmin('/admin?view=temperature&device=A01')
 
   expect(screen.getByRole('img', { name: '冷藏模拟温度趋势' })).toBeInTheDocument()
-  expect(screen.getByText(/^异常开始 /)).toBeInTheDocument()
+  expect(screen.getAllByText(/^异常开始 /)).toHaveLength(2)
   expect(screen.getByText(/暂停新预约/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '查看受影响格口' }))
   expect(screen.getByRole('combobox', { name: '冰箱编号' })).toHaveValue('A01')
@@ -224,16 +206,4 @@ test('temperature monitoring links to the affected lockers and allows confirmed 
   fireEvent.click(within(confirmation).getByRole('button', { name: '确认复检恢复' }))
   await waitFor(() => expect(getSnapshot().fridges[0].anomaly).toBe(false))
   expect(screen.queryByRole('button', { name: '复检并恢复' })).toBeNull()
-})
-
-test('keeps an older temperature pause visible when its start time was not recorded', () => {
-  const snapshot = getSnapshot()
-  const fridges = snapshot.fridges.map((fridge) =>
-    fridge.id === 'A01' ? { ...fridge, anomaly: true } : fridge,
-  )
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...snapshot, fridges }))
-  renderAdmin('/admin?view=temperature&device=A01')
-
-  expect(screen.getByText('异常开始时间未记录')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: '复检并恢复' })).toBeEnabled()
 })

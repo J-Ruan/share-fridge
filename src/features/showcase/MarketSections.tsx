@@ -71,7 +71,7 @@ const comparison = [
 
 export default function MarketSections() {
   return (
-    <div>
+    <div className="showcase-band showcase-market">
       <div className="home-container">
         <section
           id="market"

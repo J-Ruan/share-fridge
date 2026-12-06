@@ -1,61 +1,39 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import Navigation from './Navigation'
 
 afterEach(() => vi.restoreAllMocks())
 
-test('opens the standalone project page from the mobile menu', () => {
+test('moves focus to the selected project section from the mobile menu', () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   render(
     <MemoryRouter>
       <Navigation />
-      <div id="content">
-        <Routes>
-          <Route path="/" element={<div data-route="/"><main><h1>首页</h1></main></div>} />
-          <Route path="/project" element={<div data-route="/project"><main><h1>项目资料</h1></main></div>} />
-        </Routes>
-      </div>
+      <section id="intro" aria-label="项目背景" />
     </MemoryRouter>,
   )
 
+  const section = screen.getByRole('region', { name: '项目背景' })
+  section.scrollIntoView = () => {}
   fireEvent.click(screen.getByRole('button', { name: '打开菜单' }))
   const menu = screen.getByRole('navigation', { name: '移动导航' })
-  const link = within(menu).getByRole('link', { name: '项目资料' })
-  expect(link).toHaveAttribute('href', '/project')
+  const link = within(menu).getByRole('link', { name: '项目背景' })
+  link.focus()
   fireEvent.click(link)
 
-  expect(screen.queryByRole('navigation', { name: '移动导航' })).not.toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: '项目资料' })).toHaveFocus()
-  const desktopNav = within(screen.getByRole('navigation', { name: '项目导航' }))
-  expect(desktopNav.getByRole('link', { name: '项目资料' })).toHaveAttribute('aria-current', 'page')
+  expect(section).toHaveFocus()
 })
 
-test('closes the open mobile menu when the booking link is already current', () => {
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-  render(
-    <MemoryRouter initialEntries={['/experience']}>
-      <Navigation />
-    </MemoryRouter>,
-  )
-  fireEvent.click(screen.getByRole('button', { name: '打开菜单' }))
-  fireEvent.click(screen.getByRole('link', { name: '体验预约' }))
-  expect(screen.queryByRole('navigation', { name: '移动导航' })).not.toBeInTheDocument()
-})
-
-test('opens the project disclosure before focusing a deep link', () => {
+test('opens project materials before focusing a previously shared market link', () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   const { container } = render(
-    <MemoryRouter initialEntries={['/project#market']}>
+    <MemoryRouter initialEntries={['/#market']}>
       <Navigation />
-      <div id="content">
-        <div data-route="/project">
-          <details>
-            <summary>项目资料</summary>
-            <section id="market" aria-label="市场调研" />
-          </details>
-        </div>
-      </div>
+      <details>
+        <summary>项目资料</summary>
+        <section id="market" aria-label="市场调研" />
+      </details>
     </MemoryRouter>,
   )
 
