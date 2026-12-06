@@ -602,24 +602,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .showcase-section > :where(.showcase-heading, .showcase-grid, .showcase-product, .showcase-demo-panel),
-    .showcase-survey,
-    .showcase-model {
-      animation: showcase-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
-
     .showcase-bar span {
       animation: showcase-bar-grow linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 29%;
     }
-  }
-
-  @keyframes showcase-reveal {
-    from { transform: translateY(12px); }
-    to { transform: translateY(0); }
   }
 
   @keyframes showcase-bar-grow {

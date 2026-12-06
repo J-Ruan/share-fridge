@@ -1,4 +1,5 @@
 import { ArrowRight, Box, Clock3, Snowflake, Thermometer } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import BusinessSections from '../features/showcase/BusinessSections'
 import FridgeExplorer from '../features/showcase/FridgeExplorer'
@@ -36,8 +37,34 @@ const services = [
 ]
 
 export default function Home() {
+  const pageRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const page = pageRef.current
+    if (!page || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue
+        observer.unobserve(target)
+        const focused = document.activeElement
+        if (target.contains(focused) || target.closest('section') === focused) continue
+        target.classList.add('home-scroll-enter')
+      }
+    })
+
+    const modules = page.querySelectorAll(
+      '.showcase-section > *, .home-materials > header, .home-materials > nav, .home-footer',
+    )
+    for (const module of modules) {
+      if (module.getBoundingClientRect().top >= window.innerHeight) observer.observe(module)
+    }
+
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <main className="home-page">
+    <main className="home-page" ref={pageRef}>
       <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-container home-hero-layout">
           <div className="home-hero-copy">
